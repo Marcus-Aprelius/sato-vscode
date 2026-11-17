@@ -1,4 +1,4 @@
-import { maybeById } from "../dom";
+import { maybeById, setElementVisible } from "../dom";
 
 export function detectKeyboardLayoutFromText(
     value: string
@@ -74,5 +74,5 @@ export function updateCapsLockWarning(
     }
 
     const isOn = typeof event.getModifierState === "function" ? event.getModifierState("CapsLock") : false;
-    warning.style.display = isOn ? "" : "none";
+    setElementVisible(warningId, isOn);
 }

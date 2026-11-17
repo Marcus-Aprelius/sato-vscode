@@ -47,6 +47,7 @@ export type FromWebview =
     | { type: "revealPrivateKey"; entryId?: string; }
     | { type: "copySecret"; entryId: string; field: string; }
     | { type: "copyText"; text: string; }
+    | { type: "saveUuidTextFile"; content: string;}
     | { type: "saveQrCode"; pngBase64: string; }
     | { type: "openUrl"; url: string; }
     | { type: "getEntryDetail"; entryId: string; }
@@ -74,6 +75,7 @@ export type FromWebview =
     | { type: "extractArchiveToFolder"; }
     | { type: "validateVsixPackage"; }
     | { type: "installVsixPackage"; }
+    | { type: "installVsixPackageAndReload"; }
     | { type: "createArchiveFolder"; groupId: string; }
     | { type: "deleteArchiveFolder"; groupId: string; }
     | { type: "addArchiveFile"; groupId: string; }

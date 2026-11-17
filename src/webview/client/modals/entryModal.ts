@@ -1,11 +1,10 @@
 import { vscode } from "../globals";
-import { byId, maybeById } from "../dom";
 import { closeModal, openModal } from "./modalLifecycle";
+import { app, entryIndex, isReadOnlyVault } from "../state";
+import { byId, hideMessage, maybeById, showMessage} from "../dom";
 import { generateWithDefaults, updateEntryStrength } from "../generator";
 
 import type { EntryFormFields } from "../types";
-
-import { app, entryIndex, isReadOnlyVault } from "../state";
 
 export function openEntryModal(entryId: string | null, groupId?: string): void {
     if (app.vaultLocked || isReadOnlyVault()) {
@@ -29,6 +28,7 @@ export function openEntryModal(entryId: string | null, groupId?: string): void {
     byId("ef-toggle").textContent = "Show";
     byId<HTMLInputElement>("ef-url").value = "";
     byId<HTMLTextAreaElement>("ef-notes").value = "";
+
     updateEntryStrength();
     openModal("entry-modal");
 

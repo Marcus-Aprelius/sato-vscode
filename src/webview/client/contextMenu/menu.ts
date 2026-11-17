@@ -6,7 +6,6 @@ const ctxMenu = (): HTMLElement => byId<HTMLElement>("ctx-menu");
 
 export function closeMenu(): void {
     const menu = ctxMenu();
-
     menu.classList.remove("open");
     menu.innerHTML = "";
 }
@@ -38,6 +37,15 @@ function appendMenuItems(
             continue;
         }
 
+        if ("heading" in item) {
+            const heading = document.createElement("div");
+            heading.className = "ctx-heading";
+            heading.textContent = item.heading;
+            container.appendChild(heading);
+            continue;
+        }
+
+
         const element = document.createElement("div");
         element.className = "ctx-item";
 
@@ -54,23 +62,20 @@ function appendMenuItems(
         }
 
         const label = document.createElement("span");
-
         label.className = "ctx-item-label";
         label.textContent = item.label;
         element.appendChild(label);
 
         if (Array.isArray(item.children)) {
             const arrow = document.createElement("span");
-
             arrow.className = "codicon codicon-chevron-right " + "ctx-item-icon ctx-item-icon-right";
             element.appendChild(arrow);
 
             const submenu = document.createElement("div");
-
             submenu.className = "ctx-submenu";
             appendMenuItems(submenu, item.children);
             element.appendChild(submenu);
-            element.addEventListener("mouseenter", () => {positionSubmenu(submenu);});
+            element.addEventListener("mouseenter", () => { positionSubmenu(submenu); });
 
         } else if (item.icon && item.iconPosition !== "left") {
             element.appendChild(createMenuIcon(item.icon, "ctx-item-icon-right", item.iconTone));
@@ -110,7 +115,6 @@ function createMenuIcon(
     tone?: "locked" | "unlocked"
 ): HTMLElement {
     const icon = document.createElement("span");
-
     icon.className = "codicon " + iconName + " ctx-item-icon " + positionClass + (tone ? " " + tone : "");
 
     return icon;
@@ -136,7 +140,6 @@ function positionSubmenu(
     submenu.classList.add("open");
 
     const rect = submenu.getBoundingClientRect();
-
     submenu.classList.remove("open");
     submenu.classList.toggle("open-left", rect.right > window.innerWidth);
 

@@ -290,7 +290,7 @@ function readVsixContents(
                     );
                 });
 
-                zipFile.once("end", () => {finish();});
+                zipFile.once("end", () => { finish(); });
                 zipFile.readEntry();
             }
         );

@@ -1,13 +1,21 @@
-<img src="assets/sato.png" alt="SATO">
+<table>
+  <tr>
+    <td width="180" valign="middle">
+      <img src="assets/sato.png" alt="SATO" width="150">
+    </td>
+    <td valign="middle" align="center">
+      <h1><span style="color: #40E0D0;">S</span>ecure <span style="color: #40E0D0;">A</span>ccess <span style="color: #40E0D0;">T</span>ask <span style="color: #40E0D0;">O</span>perator</h1>
+      <p>for VSCode and VSCodium v1.120.0+</p>
+    </td>
+  </tr>
+</table>
 
-# SATO - Secure Access Task Operator for VS Code
-
-Open, browse, edit and manage vaults (`.kdbx`, `.psafe3`, `.ibak`), supported archives, ZIP-based application containers and common [crypto files](#supported-formats) directly inside VS Code `v1.120.0+` with a single UI.
+Open, browse, edit and manage vaults (`.kdbx`, `.psafe3`, `.ibak`), supported archives, ZIP-based application containers and common [crypto files](#supported-formats) directly inside VS Code/VSCodium with a single UI.
 Additionally, SATO provides a collection of useful converters and generators that are always close at hand, especially when working on a machine without an internet connection.
 
 > **⚠️ Status:** In development!⚠️ Use in production environments at your own risk!⚠️
 
-> **💬 Feedback:** Bugs? Questions? Suggestions? Welcome to [GitHub](https://github.com/Marcus-Aprelius/sato-vscode/issues).
+> **💬 Feedback:** Bugs? Questions? Suggestions? Welcome to [GitHub](https://github.com/Marcus-Aprelius/sato-vscode/issues) or [send me an email](https://marcus-aprelius.github.io/sato-vscode/contact.html).
 
 ---
 
@@ -142,17 +150,17 @@ Additionally, SATO provides a collection of useful converters and generators tha
 
 1. Open file of any [supported format](#supported-formats).
 
-2. For vault files and supported password-protected archives, enter the password when prompted.
+2. For such files as:
+    * vault files and supported password-protected archives - enter the password when prompted.
+    * crypto containers - use `Tools` → `Unlock Container` or the details pane button.
 
-3. For crypto containers, use `Tools` → `Unlock Container` or the details pane button.
+3. Use the toolbar or right-click context menus to manage entries, groups, files, folders.
 
-4. Use the toolbar or right-click context menus to manage entries, groups, files, folders.
-
-5. Select the SATO interface theme from `View` → `Theme`.
+4. Select the SATO interface theme from `View` → `Theme`.
  
-6. Use `Tools` → `Lock Database` to lock a password vault.
+5. Use `Tools` → `Lock Database` to lock a password vault.
  
-7. Commands available from the Command Palette `Ctrl/Cmd + Shift + P`:
+6. Commands available from the Command Palette `Ctrl/Cmd + Shift + P`:
 
   * `SATO: Open Vault or Crypto File`
   * `SATO: Lock Vault`
@@ -262,6 +270,8 @@ Additionally, SATO provides a collection of useful converters and generators tha
 
 ### Additional Features Provided by Optional External Tools
 
+> ⚠️ **Important:** Functionality may vary depending on the file variant, the operating system, and the versions of installed external tools.
+
 | External tool | Formats                            | `SATO` Extended Actions                                                              |
 |---------------|------------------------------------|--------------------------------------------------------------------------------------|
 | `openssl`     | `.csr`, `.p10`, `.p12`             | Parse and display CSR details                                                        |
@@ -285,8 +295,6 @@ Additionally, SATO provides a collection of useful converters and generators tha
 | `dpkg-deb`    | `.deb`                             | Inspect Debian package metadata when available                                       |
 | `rpm`         | `.rpm`                             | Inspect package metadata, requirements, provided capabilities, and signature status  |
 
-> ⚠️ **Important:** Functionality may vary depending on the file variant, the operating system, and the versions of installed external tools.
-
 ### External Tools Installation
 
 | OS            | Installation/Commands                                                                      |
@@ -302,43 +310,47 @@ Additionally, SATO provides a collection of useful converters and generators tha
 
 ## Features
 
-| Feature                | Details |
-|------------------------|---------|
-| **Vault management**   | Three-pane viewer for groups, entries, and details<br>Read and write supported vault formats<br>Create, edit, duplicate, and delete entries<br>Create, rename, and delete groups |
-| **Crypto file viewer** | Two-pane viewer for crypto files and details and keys<br>Inspect files listed in **Supported Formats**<br>Unlock supported crypto containers and encrypted PK<br>View metadata, fingerprints, hashes, and decrypted content |
-| **Converter**          | Convert certificates, public and private keys, vCard contacts, and other supported formats<br>Convert between YAML and JSON with live conversion and synchronized scrolling<br>Encode and decode Base64URL, Base64, Base32, Base32Hex, and Hex data<br>Upload and download files, access from the Main menu, context menus or other converters |
-| **YAML ↔ JSON Converter** | Convert between YAML and JSON in both directions<br>Live conversion with synchronized Input and Output scrolling<br>Upload and download files, copy to the clipboard<br>Configure the default conversion direction and JSON indentation |
-| **Quick actions**      | Show, hide, and copy passwords<br>Copy PK, usernames, URLs, notes, paths and other values<br>Open URLs directly from entry details<br>Show or hide empty values |
-| **Search**             | Search vault entries and crypto metadata<br>Search titles, usernames, URLs<br>Search notes, subjects, issuers, paths, and fingerprints |
-| **Password generator** | Configurable length and character sets<br>Password strength indicator<br>Entry editor integration and one-click copy<br>Show generated passwords as QR codes |
-| **Security controls**  | Lock and reload vaults<br>Lock containers and hide decrypted content<br>Configurable auto-lock and clipboard auto-clear<br>Checks for required external tools |
-| **Interface**          | File, Entry, Folder, Tools, View, Settings, and Help menus<br>Status bar with vault, archive, or crypto metadata<br>Selectable VS Code, Dark, Gray, and Light themes<br>Optimized bundled extension package for faster installation and startup |
-| **Archive management** | Browse archives, display content as a hierarchical tree<br>Preview supported text files and images without extracting them<br>Extract individual files, folders, or complete archives<br>Add and delete files in ZIP archives; create and delete ZIP folders<br>Set, change, remove, lock, and unlock ZIP passwords (with optional backupp)|
+| Feature                   | Details |
+|---------------------------|---------|
+| **Vault management**      | Two-pane viewer for reading and writing supported vault formats<br>Creating, editing, duplicating, and deleting entries, groups and entries |
+| **Crypto file viewer**    | Two-pane viewer for crypto files and details and keys<br>Inspect files listed in **Supported Formats**<br>Unlock supported crypto containers and encrypted PK<br>View metadata, fingerprints, hashes, and decrypted content |
+| **Quick actions**        | Show, hide, copy passwords, PK, usernames, URLs, notes etc<br>Open URLs directly from entry details |
+| **Search**               | Search vault entries, crypto metadata, titles, usernames and URLs<br>Search notes, subjects, issuers, paths, and fingerprints |
+| **Security controls**    | Lock and reload vaults, lock containers and hide decrypted content<br>Configurable auto-lock and clipboard auto-clear |
+| **Interface**            | File, Entry, Folder, Tools, View, Settings, and Help menus<br>Status bar, selectable themes |
+| **Archive management**   | Browse archives, display content as a hierarchical tree<br>Preview supported text files and images without extracting them<br>Extract individual files, folders, or complete archives<br>Add and delete files in ZIP archives; create and delete ZIP folders<br>Set, change, remove, lock, and unlock ZIP passwords (with optional backupp)|
 | **ZIP-based containers** | Browse and extract application packages such as VSIX, JAR, EPUB, XLSX, NuGet, Python wheels, Scratch projects, and Minecraft packages<br>Validate ZIP signatures before opening<br>Protect package integrity through read-only access |
-| **QR code generator**    | Generate QR codes from text, URLs, passwords, and other values<br>Paste and clear input<br>Copy QR images and save them as PNG files |
+| **Converter**            | Convert certificates, public and PK, vCard contacts, and other supported formats<br>Upload, download files, access from the Main menu, context menus or other converters |
+| **Base64 converter**     | Encode and decode `Base64URL`, `Base64`, `Base32`, `Base32Hex`, and `Hex` data<br>Live conversion and QR integration |
+| **QR code converter**    | Paste and clear input<br>Copy QR images and save them as PNG files |
+| **YAML↔JSON converter**  |Live conversion with synchronized Input and Output scrolling, QR Code integration<br>Upload and download files, convert  in both directions, copy to the clipboard |
+| **Password generator**   | Configurable length and character sets with password strength indicator<br>Entry editor integration and one-click copy with QR code integration |
+| **UUID generator**       | Generates UUID with pequired format and type<br>Bulk generation with QR code integration  |
 
 ---
 
 ## Extension Settings
 
-| Setting                         | Description                                                                                       | Default value  |
-|---------------------------------|---------------------------------------------------------------------------------------------------|----------------|
-| `sato.autoLockTimeout`          | Automatically lock the vault after N minutes of inactivity. `0` disables automatic lock           | `0`            |
-| `sato.clipboardClearTimeout`    | Clear the clipboard N seconds after copying a secret. `0` disables automatic clearing             | `0`            |
-| `sato.passwordGeneratorLength`  | Set the default password length used by the Password Generator                                    | `20`           |
-| `sato.confirmBeforeDelete`      | Ask for confirmation before deleting entries or folders                                           | `true`         |
-| `sato.showPasswordsByDefault`   | Reveal passwords automatically in the entry details pane                                          | `false`        |
-| `sato.showEmptyValuesByDefault` | Show empty values by default in vault and cryptographic file details                              | `true`         |
-| `sato.showStatusBar`            | Show vault, archive, contact, and cryptographic metadata in the status bar                        | `true`         |
-| `sato.theme`                    | SATO interface theme: `vscode`, `dark`, `gray`, `light`                                           | `vscode`       |
-| `sato.createArchiveBackups`     | Create a backup before modifying a supported archive                                              | `true`         |
-| `sato.fileCategoryFilters`      | Set the file category displayed in the first column: `all`, `vaults`, `archives`, `ssh`, `crypto` | `all`          |
-| `sato.base64DefaultOperation`   | Set the default Base64 Converter operation: `encode`, `decode`                                    | `encode`       |
-| `sato.base64DefaultFormat`      | Set the default Base64 Converter format: `base64url`, `base64`, `base32`, `base32hex`, `hex`      | `base64url`    |
-| `sato.yamlJsonDefaultOperation` | Set the default YAML ↔ JSON conversion direction: `yaml-to-json`, `json-to-yaml`                  | `yaml-to-json` |
-| `sato.yamlJsonIndentation`      | JSON output indentation: `spaces-2`, `spaces-4`, `tabs`                                           | `spaces-2`     |
+| Setting                    | Description                                                                             | Default value |
+|----------------------------|-----------------------------------------------------------------------------------------|---------------|
+| `autoLockTimeout`          | Automatically lock the vault after N minutes of inactivity. `0` disables automatic lock | `0`           |
+| `clipboardClearTimeout`    | Clear the clipboard N seconds after copying a secret. `0` disables automatic clearing   | `0`           |
+| `theme`                    | SATO interface theme: `vscode`, `dark`, `gray`, `light`                                 | `vscode`      |
+| `confirmBeforeDelete`      | Ask for confirmation before deleting entries or folders                                 | `true`        |
+| `showPasswordsByDefault`   | Reveal passwords automatically in the entry details pane                                | `false`       |
+| `showEmptyValuesByDefault` | Show empty values by default in vault and cryptographic file details                    | `true`        |
+| `showStatusBar`            | Show vault, archive, contact, and cryptographic metadata in the status bar              | `true`        |
+| `createArchiveBackups`     | Create a backup before modifying a supported archive                                    | `true`        |
+|||
+| `base64DefaultOperation`   | Base64 operation: `encode`, `decode`                                                    | `encode`      |
+| `base64DefaultFormat`      | Base64 format: `base64url`, `base64`, `base32`, `base32hex`, `hex`                      | `base64url`   |
+| `yamlJsonDefaultOperation` | Conversion direction: `YAML→JSON` | `JSON→YAML`                                         | `YAML→JSON`   |
+| `yamlJsonIndentation`      | JSON output indentation: `spaces-2`, `spaces-4`, `tabs`                                 | `spaces-2`    |
+|||
+| `passwordGeneratorLength`  | Default password length used by the Password Generator                                  | `20`          |
+| `defaultUuidType`          | Default UUID type: `NIL`, `MAX`, `UUID v1`, `UUID v2`, `UUID v3`<br>`UUID v4`, `UUID v5`, `UUID v6`, `UUID v7`, `UUID v8` | `UUID v4`     |
 
----     
+---
 
 ## Development
 
@@ -350,23 +362,25 @@ Open folder `.devcontainer` in VSCode and use commands:
 | Build the project         | `npm run build:extension-bundle:production`                               |
 | Package `.vsix` extension | `npm run package`                                                         |
 | List packaged files       | `npx @vscode/vsce ls --tree`                                              |
-| Install in VSCodium       | `codium --install-extension files/sato-vscode-ext-<version>.vsix --force` |
-| Install in VSCode         | `code --install-extension files/sato-vscode-ext-<version>.vsix --force`   |
+| Install in `VSCodium`     | `codium --install-extension files/sato-vscode-ext-<version>.vsix --force` |
+| Install in `VSCode`       | `code --install-extension files/sato-vscode-ext-<version>.vsix --force`   |
 
 ---
 
 ## Links
 
-[[git: sato-vscode](https://github.com/Marcus-Aprelius/sato-vscode)]
-[[git: sato](https://github.com/Marcus-Aprelius/sato)]
-[[Teams (Skype)](marcus.aprelius.antoninus@gmail.com)]
-[[MIT](LICENSE)]
- 
-[[Open VSX Registry](https://open-vsx.org/extension/MarcusApreliusAntoninus/sato-vscode-ext)]
-[[VSCode Markeplace](https://marketplace.visualstudio.com/items?itemName=MarcusApreliusAntoninus.sato-vscode-ext)]
+[![🏠 Home Page](https://img.shields.io/badge/🏠_Home_Page-4285F4?logoColor=333333)](https://marcus-aprelius.github.io/sato-vscode/index.html)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white)](https://github.com/Marcus-Aprelius/sato-vscode)
+![LICENCE (MIT)](https://img.shields.io/badge/LICENCE_(MIT)-blue.svg)
 
-[[DEV.to](https://dev.to/marcusaprelius)]
-[[Medium.com](https://medium.com/@marcus.aprelius.antoninus)]
+[![Open VSX Registry](https://img.shields.io/badge/Open_VSX_Registry-C0C0C0)](https://open-vsx.org/extension/MarcusApreliusAntoninus/sato-vscode-ext)
+[![VS Code Marketplace](https://img.shields.io/badge/VS_Code_Marketplace-C0C0C0)](https://marketplace.visualstudio.com/items?itemName=MarcusApreliusAntoninus.sato-vscode-ext)
+
+[![DEV.to](https://img.shields.io/badge/DEV.to-555555?logo=devdotto&logoColor=333333)](https://dev.to/marcusaprelius)
+[![Medium](https://img.shields.io/badge/Medium-555555?logo=medium&logoColor=333333)](https://medium.com/@marcus.aprelius.antoninus)
+[![Hashnode](https://img.shields.io/badge/Hashnode-555555?logo=hashnode&logoColor=333333)](https://hashnode.com/edit/cmwv5igox000002or5wfe1840)
+
+
 
 ---
 

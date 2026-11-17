@@ -1,11 +1,11 @@
 import { vscode } from "../globals";
 import { openDropdown } from "../contextMenu";
+import { hasEncryptedArchiveEntries } from "../archiveEncryption";
+import { openPasswordGenerator, openUuidGenerator } from "../generator";
 import { app, getSelectedEntry,isCryptoFileView, isReadOnlyVault } from "../state";
+import { isCryptoContainer, isCryptoContainerUnlocked, isOpenPgpMessage, isVeraCryptContainer } from "../crypto/containerTypes";
 import { openBase64Converter, openEmptyCryptoConverter, openModal, openQrCodeGenerator, openYamlJsonConverter } from "../modals";
-import {isCryptoContainer, isCryptoContainerUnlocked, isOpenPgpMessage, isVeraCryptContainer } from "../crypto/containerTypes";
-import { clearPasswordGenerator } from "../generator";
 
-import type { GroupView } from "../../../vault";
 import type { MenuItem } from "../types";
 
 export function openToolsMenu(
@@ -13,7 +13,7 @@ export function openToolsMenu(
 ): void {
     const crypto = isCryptoFileView();
     const archive = app.state.vaultFormat === "archive";
-    const archiveEncrypted = archive && hasEncryptedArchiveEntries();
+    const archiveEncrypted = archive && hasEncryptedArchiveEntries(app.state.tree);
     const readOnly = isReadOnlyVault();
     const entry = getSelectedEntry();
     const cryptoContainer = isCryptoContainer(entry) && !isVeraCryptContainer(entry);
@@ -81,10 +81,8 @@ export function openToolsMenu(
 
         { sep: true },
 
-        {
-            label: "Certificates Converter",
-            title: "Open certificate, crypto file & Key converter",
-            disabled: !crypto,
+        { heading: "Converters" },
+        { label: "Certificates Converter", title: "Open certificate, crypto file & Key converter", disabled: !crypto,
 
             action: () => {
                 if (!crypto) {
@@ -95,40 +93,15 @@ export function openToolsMenu(
             }
         },
 
-        {
-            label: "Base64 Converter",
-            title: "Encode or decode Base64, Base32, Base32hex, and Hex text",
-            action: () => { openBase64Converter();}
-        },
-
-        {
-            label: "QR Code Converter",
-            title: "Create a QR code from text, URL, password, or other data",
-            action: () => {openQrCodeGenerator();}
-        },
-
-        {
-            label: "YAML ↔ JSON Converter",
-            title: "Convert between YAML and JSON",
-            action: () => {openYamlJsonConverter();}
-        },
+        { label: "Base64", title: "Encode or decode text using Base64, Base32, Base58, Ascii85, Z85, or Hex", action: openBase64Converter},
+        { label: "QR Code", title: "Create a QR code from text, URL, password, or other data", action: openQrCodeGenerator },
+        { label: "YAML ↔ JSON", title: "Convert between YAML and JSON", action: openYamlJsonConverter },
 
         { sep: true },
 
-        {
-            label: "Password Generator",
-            title: app.vaultLocked ? "Unlock the database first" : "Open password generator",
-            disabled: app.vaultLocked,
-
-            action: () => {
-                if (app.vaultLocked) {
-                    return;
-                }
-
-                clearPasswordGenerator();
-                openModal("gen-modal");
-            }
-        }
+        { heading: "Generators" },
+        { label: "Password", title: "Generate a cryptographically random password", action: openPasswordGenerator},
+        { label: "UUID", title: "Generate UUIDs in various formats", action: openUuidGenerator}
     ];
 
     if (archiveEncrypted) {
@@ -140,27 +113,11 @@ export function openToolsMenu(
                 iconPosition: "left",
                 iconTone: app.archiveUnlocked ? "unlocked" : "locked",
 
-                action: () => {vscode.postMessage({type: app.archiveUnlocked ? "lockArchive" : "prepareArchiveUnlock"});}
+                action: () => { vscode.postMessage({type: app.archiveUnlocked ? "lockArchive" : "prepareArchiveUnlock"}); }
             },
             { sep: true }
         );
     }
 
     openDropdown(button, items);
-}
-
-function hasEncryptedArchiveEntries(): boolean {
-    const walk = (
-        group: GroupView
-    ): boolean => {
-        for (const entry of group.entries) {
-            if (entry.values?.Encrypted === "Yes") {
-                return true;
-            }
-        }
-
-        return group.groups.some(walk);
-    };
-
-    return walk(app.state.tree);
 }

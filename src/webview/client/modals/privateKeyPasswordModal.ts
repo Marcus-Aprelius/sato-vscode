@@ -1,7 +1,9 @@
-import { byId } from "../dom";
 import { vscode } from "../globals";
-import { generateWithDefaults, strengthOf } from "../generator";
+import { generateWithDefaults } from "../generator";
 import { closeModal, openModal } from "./modalLifecycle";
+import { updatePasswordStrength } from "../passwordStrength";
+import { byId, hideMessage, showMessage, setElementVisible } from "../dom";
+import { bindPasswordVisibilityToggle, resetPasswordVisibility } from "./passwordVisibility";
 import { detectKeyboardLayoutFromText, setKeyboardLayout, updateCapsLockWarning, updateKeyboardLayoutFromEvent} from "./inputHints";
 
 type PrivateKeyPasswordMode = | "set" | "change" | "remove";
@@ -25,7 +27,6 @@ export function openPrivateKeyPasswordModal(
     clearPrivateKeyPasswordFields();
 
     const title = byId<HTMLElement>("private-key-password-title");
-    const currentRow = byId<HTMLElement>("private-key-current-password-row");
     const newPassword = byId<HTMLInputElement>(NEW_PASSWORD_ID);
     const confirmPassword = byId<HTMLInputElement>(CONFIRM_PASSWORD_ID);
     const saveButton = byId<HTMLButtonElement>("private-key-password-save");
@@ -34,7 +35,7 @@ export function openPrivateKeyPasswordModal(
 
     title.textContent = settingPassword ? "Set Private Key Password" : removingPassword ? "Remove Private Key Password" : "Change Private Key Password";
     saveButton.textContent = settingPassword ? "Set Password" : removingPassword ? "Remove Password" : "Change Password";
-    currentRow.style.display = settingPassword ? "none" : "";
+    setElementVisible("private-key-current-password-row", !settingPassword);
 
     const newPasswordRows = [newPassword.closest("label"), confirmPassword.closest("label")];
 
@@ -44,7 +45,7 @@ export function openPrivateKeyPasswordModal(
         }
     }
 
-    byId<HTMLElement>("private-key-password-strength-row").style.display = removingPassword ? "none" : "";
+    setElementVisible("private-key-password-strength-row", !removingPassword);
     openModal("private-key-password-modal");
 
     setTimeout(() => {
@@ -68,19 +69,18 @@ export function closePrivateKeyPasswordModal(): void {
 export function showPrivateKeyPasswordError(
     message: string
 ): void {
-    const error = byId<HTMLElement>(ERROR_ID);
-
-    error.textContent = message;
-    error.style.display = "";
+    showMessage(ERROR_ID, message);
 }
 
 export function bindPrivateKeyPasswordModalActions(): void {
     byId("private-key-password-cancel").addEventListener("click", closePrivateKeyPasswordModal);
     byId("private-key-password-save").addEventListener("click", submitPrivateKeyPasswordChange);
     byId("private-key-password-generate").addEventListener("click", generatePrivateKeyPassword);
-    bindPasswordToggle(CURRENT_PASSWORD_ID, "private-key-current-password-toggle");
-    bindPasswordToggle(NEW_PASSWORD_ID, "private-key-new-password-toggle");
-    bindPasswordToggle(CONFIRM_PASSWORD_ID, "private-key-confirm-password-toggle");
+
+    bindPasswordVisibilityToggle(CURRENT_PASSWORD_ID, "private-key-current-password-toggle");
+    bindPasswordVisibilityToggle(NEW_PASSWORD_ID, "private-key-new-password-toggle");
+    bindPasswordVisibilityToggle(CONFIRM_PASSWORD_ID, "private-key-confirm-password-toggle");
+
     bindPasswordInput(CURRENT_PASSWORD_ID, "private-key-current-password-layout");
     bindPasswordInput(NEW_PASSWORD_ID, "private-key-new-password-layout");
     bindPasswordInput(CONFIRM_PASSWORD_ID, "private-key-confirm-password-layout");
@@ -139,32 +139,8 @@ function bindPasswordInput(
         hideError();
     });
 
-    input.addEventListener("focus", () => {setKeyboardLayout(layoutId, detectKeyboardLayoutFromText(input.value) || "ENG");});
-    input.addEventListener("blur", () => {byId<HTMLElement>(CAPS_WARNING_ID).style.display = "none";});
-}
-
-function bindPasswordToggle(
-    inputId: string,
-    buttonId: string
-): void {
-    byId(buttonId).addEventListener("click", () => {
-        const input = byId<HTMLInputElement>(inputId);
-        const button = byId<HTMLButtonElement>(buttonId);
-        const icon = button.querySelector(".codicon");
-        const show = input.type === "password";
-
-        input.type = show ? "text" : "password";
-        button.title = show ? "Hide password" : "Show password";
-        button.setAttribute("aria-label", button.title);
-        button.setAttribute("aria-pressed", String(show));
-
-        if (icon) {
-            icon.className = show ? "codicon codicon-eye-closed" : "codicon codicon-eye";
-        }
-
-        input.focus();
-        input.setSelectionRange(input.value.length, input.value.length);
-    });
+    input.addEventListener("focus", () => { setKeyboardLayout(layoutId, detectKeyboardLayoutFromText(input.value) || "ENG"); });
+    input.addEventListener("blur", () => { setElementVisible( CAPS_WARNING_ID, false); });
 }
 
 function submitPrivateKeyPasswordChange(): void {
@@ -223,86 +199,33 @@ function generatePrivateKeyPassword(): void {
 function updatePrivateKeyPasswordStrength(
     password: string
 ): void {
-    const container = byId<HTMLElement>("private-key-password-strength");
-    const bar = byId<HTMLElement>("private-key-password-strength-bar");
-    const label = byId<HTMLElement>("private-key-password-strength-label");
-
-    if (!password) {
-        container.style.visibility = "hidden";
-
-        bar.style.setProperty("--pct", "0%");
-        bar.style.setProperty("--color", "transparent");
-
-        label.textContent = "";
-        label.style.color = "";
-
-        return;
-    }
-
-    const strength = strengthOf(password);
-    container.style.visibility = "visible";
-
-    bar.style.setProperty("--pct", `${strength.pct}%`);
-    bar.style.setProperty("--color", strength.color);
-
-    label.textContent = strength.label;
-    label.style.color = strength.color;
+    updatePasswordStrength(password, {
+        containerId: "private-key-password-strength",
+        barId: "private-key-password-strength-bar",
+        labelId: "private-key-password-strength-label"
+    });
 }
 
 function clearPrivateKeyPasswordFields(): void {
     const fields = [
-        {
-            inputId: CURRENT_PASSWORD_ID,
-            layoutId: "private-key-current-password-layout",
-            toggleId: "private-key-current-password-toggle"
-        },
-        {
-            inputId: NEW_PASSWORD_ID,
-            layoutId: "private-key-new-password-layout",
-            toggleId: "private-key-new-password-toggle"
-        },
-        {
-            inputId: CONFIRM_PASSWORD_ID,
-            layoutId: "private-key-confirm-password-layout",
-            toggleId: "private-key-confirm-password-toggle"
-        }
+        { inputId: CURRENT_PASSWORD_ID, layoutId: "private-key-current-password-layout", toggleId: "private-key-current-password-toggle"},
+        { inputId: NEW_PASSWORD_ID, layoutId: "private-key-new-password-layout", toggleId: "private-key-new-password-toggle" },
+        { inputId: CONFIRM_PASSWORD_ID, layoutId: "private-key-confirm-password-layout", toggleId: "private-key-confirm-password-toggle" }
     ];
 
     for (const field of fields) {
-        const input = byId<HTMLInputElement>(field.inputId);
-
-        input.value = "";
-        input.type = "password";
-
+        byId<HTMLInputElement>(field.inputId).value = "";
+        resetPasswordVisibility(field.inputId, field.toggleId);
         setKeyboardLayout(field.layoutId, "ENG");
-        resetPasswordToggle(field.toggleId);
     }
 
     byId<HTMLElement>(CAPS_WARNING_ID).style.display = "none";
-    byId<HTMLElement>("private-key-password-strength-row").style.display = "";
+    setElementVisible("private-key-password-strength-row", true);
 
     updatePrivateKeyPasswordStrength("");
     hideError();
 }
 
-function resetPasswordToggle(
-    buttonId: string
-): void {
-    const button = byId<HTMLButtonElement>(buttonId);
-    const icon = button.querySelector(".codicon");
-
-    button.title = "Show password";
-    button.setAttribute("aria-label", "Show password");
-    button.setAttribute("aria-pressed", "false");
-
-    if (icon) {
-        icon.className = "codicon codicon-eye";
-    }
-}
-
 function hideError(): void {
-    const error = byId<HTMLElement>(ERROR_ID);
-
-    error.textContent = "";
-    error.style.display = "none";
+    hideMessage(ERROR_ID);
 }

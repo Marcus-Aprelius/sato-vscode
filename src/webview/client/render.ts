@@ -19,9 +19,5 @@ export function renderSelection(): void {
 }
 
 export function renderData(): void {
-    applyColumnWidths();
-    renderTree();
-    renderEntries();
-    renderDetails();
-    renderStatus();
+    renderAll();
 }

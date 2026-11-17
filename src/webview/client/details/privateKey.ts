@@ -45,9 +45,7 @@ export function renderPrivateKeyBlock(
     container.appendChild(actions);
 
     const pre = document.createElement("pre");
-
     pre.className = "private-key-content";
     pre.textContent = privateKey;
-
     container.appendChild(pre);
 }

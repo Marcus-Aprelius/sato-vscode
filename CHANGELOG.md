@@ -1,3 +1,24 @@
+# 0.5.0
+
+## Added
+* Added item `Install VSIX Package and Reload Window` to the context menu for `.vsix` file
+* New formats to BASE64 converter: `base64-mime`, `base32-crockford`, `base58-bitcoin`, `ascii85`, `z85`
+* Added `UUID Generator` that supports such formats:
+  * `NIL`, `MAX`, `UUID v1`, `UUID v2`, `UUID v3`
+  * `UUID v4`, `UUID v5`, `UUID v6` `UUID v7`, `UUID v8`
+* In `Details` added a new tab - `CLI` with CLI commands
+* In convtext menu added item `CLI commands` to switch to `CLI` tab
+
+## Changed
+* Code refactored, `README.md`, `.gitignore`, `.vscodeignore`, etc files  updated
+* Window title changed to `Properties` for archives files
+* Button `QR` was fixed and replaces with a QR icon for `.vcf` files
+* Generator's window design and behavior is updated for better convenience and predictability
+* Fixed pop-up info - at Sizes in `Kb`, `MB`, etc in `Properties` window.
+* Item `Check for updates` moved from `Help` menu to `About` window and changed to button
+
+---
+
 # 0.4.2
 
 ## Added

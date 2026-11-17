@@ -27,6 +27,10 @@ export const MODAL_STYLES = `
 .modal-title-with-close {display: flex; align-items: center; justify-content: space-between; gap: 12px;}
 .modal-title-with-close > div {min-width: 0;}
 
+.converter-modal > .modal-title,
+.settings-modal > .modal-title,
+.generator-modal > .modal-title { border-bottom: none;}
+
 .modal-body {padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;}
 .modal-body label {display: flex; flex-direction: column; gap: 4px; font-size: 0.9em; color: var(--vscode-descriptionForeground);}
 .modal-body label.checkbox {flex-direction: row; align-items: center; color: var(--vscode-foreground);}
@@ -48,109 +52,82 @@ export const MODAL_STYLES = `
 
 .strength {display: flex; align-items: center; gap: 6px; height: 14px;}
 .strength-bar {height: 4px; flex: 1; background: var(--vscode-input-border, #444); border-radius: 2px; overflow: hidden; position: relative;}
-
-.strength-bar::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: var(--pct, 0%);
-    background: var(--color, #888);
-    transition: width 0.15s ease;
-}
+.strength-bar::after {content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--pct, 0%); background: var(--color, #888); transition: width 0.15s ease;}
 
 .strength span {font-size: 0.8em; color: var(--vscode-descriptionForeground); min-width: 60px;}
+
+.generator-password-result {display: block;}
+.generator-password-result-row {display: block; width: 100%; min-width: 0; box-sizing: border-box;}
+.generator-password-result-row #gen-output {display: block; width: 100%; min-width: 0; box-sizing: border-box;}
+
+.generator-password-strength {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    height: 14px;
+    box-sizing: border-box;
+}
+
+.generator-password-strength .strength-bar {width: 100%; min-width: 0;}
+.generator-password-strength span {width: auto; min-width: 0; margin: 0; padding: 0; line-height: 14px; white-space: nowrap;}
+.generator-password-buttons {display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0;}
+.generator-password-buttons-right {display: flex; align-items: center; gap: 8px; margin-left: auto;}
+.generator-password-buttons #gen-regen {min-width: 76px;}
+.generator-password-buttons #gen-copy,
+.generator-password-buttons #gen-show-qr {min-width: 76px;}
+
+#generator-password-content > label:first-child,
+#generator-password-content .generator-password-result,
+#generator-password-content .generator-password-buttons {width: 100%; box-sizing: border-box;}
+
 .unlock-password-field {position: relative; display: flex; align-items: center;}
 .unlock-password-field input {width: 100%; padding-right: 52px;}
 
-.keyboard-layout-indicator {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 11px;
-    line-height: 1;
-    color: var(--vscode-descriptionForeground);
-    pointer-events: none;
-    user-select: none;
-}
-
+.keyboard-layout-indicator {position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 11px; line-height: 1; color: var(--vscode-descriptionForeground); pointer-events: none; user-select: none;}
 .keyboard-layout-indicator.ru {color: var(--vscode-charts-yellow);}
 .keyboard-layout-indicator.eng {color: var(--vscode-textLink-foreground);}
+
 .capslock-warning {color: var(--vscode-errorForeground); font-size: 12px; margin-top: -4px; white-space: nowrap; padding-right: 12px;}
 .unlock-modal-footer {align-items: center; justify-content: space-between;}
 .unlock-modal-actions {display: flex; gap: 8px; margin-left: auto;}
 
-.converter-columns {
-    display: grid;
-    grid-template-columns:
-        minmax(0, 1fr)
-        minmax(0, 1fr);
-    gap: 0;
-}
-
+.converter-columns {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0;}
 .converter-section:first-child {padding-right: 15px; border-right: 1px solid var(--vscode-panel-border);}
 .converter-section:last-child {padding-left: 15px;}
-
 .converter-source-actions .btn,
 .converter-section {min-width: 0;}
 .converter-source-actions .btn:hover,
 .converter-section-header h3 {margin: 0;}
 .converter-label {color: var(--vscode-descriptionForeground);}
 .converter-section .converter-field:last-child {border-bottom: none;}
-.converter-browse-btn {border: 1px solid var(--vscode-widget-border);}
 .converter-section h3 {margin: 0 0 12px; font-size: 1em; font-weight: 600;}
 .converter-copy-btn {width: 28px; min-width: 28px; height: 28px; margin: 0;}
-.converter-modal {
-    width: min(720px, 92vw);
-    height: 440px;
-    min-width: min(560px, 92vw);
-    min-height: 360px;
-    max-width: 96vw;
-    max-height: 94vh;
-    resize: both;
-    overflow: hidden;
-}
-.converter-modal > .modal-title {border-bottom: none;}
+
+.converter-modal {width: min(720px, 92vw); height: 440px; min-width: min(560px, 92vw); min-height: 360px; max-width: 96vw; max-height: 94vh; resize: both; overflow: hidden;}
 .converter-value {min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere;}
-.converter-browse-btn {flex: 0 0 72px; width: 72px; min-width: 72px; padding: 5px 6px;}
 .converter-path-row {display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0;}
+.converter-browse-btn {flex: 0 0 72px; width: 72px; min-width: 72px; padding: 5px 6px; border: 1px solid var(--vscode-widget-border);}
 .converter-section-header .btn {min-width: 72px; border: 1px solid var(--vscode-widget-border);}
+.converter-section-header .btn:hover {border-color: var(--vscode-focusBorder); background: var(--vscode-list-hoverBackground);}
 
 .converter-hash {font-family: var(--vscode-editor-font-family); font-size: 0.9em; word-break: break-all;}
 .converter-browse-btn:hover {border-color: var(--vscode-focusBorder); background: var(--vscode-list-hoverBackground);}
 .converter-section-hint {margin-top: 3px; color: var(--vscode-descriptionForeground); font-size: 0.85em; font-weight: 400;}
 .converter-section-header {display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;}
-.converter-section-header .btn:hover {border-color: var(--vscode-focusBorder); background: var(--vscode-list-hoverBackground);}
 .converter-file-name-row {display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: center; gap: 6px; width: 100%; min-width: 0;}
 .converter-field {display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--vscode-panel-border);}
 .converter-field-copy {grid-template-columns: 60px minmax(0, 1fr) 24px;}
 .converter-field-copy .icon-btn {width: 24px; min-width: 24px; height: 22px; margin: 0;}
+
 .modal-body .converter-input-field,
 .modal-body .converter-input-field > select,
 .modal-body .converter-input-field > input,
+
 .modal-body label.converter-input-field > select,
-
-.modal-body label.converter-input-field {
-    display: grid;
-    grid-template-columns: 80px minmax(0, 1fr);
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    color: var(--vscode-descriptionForeground);
-}
-
-.modal-body label.converter-input-field > input {
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-    padding: 5px 8px;
-    background: var(--vscode-input-background);
-    color: var(--vscode-input-foreground);
-    border: 1px solid var(--vscode-input-border, transparent);
-    font: inherit;
-}
+.modal-body label.converter-input-field {display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: center; gap: 10px; margin-bottom: 12px; color: var(--vscode-descriptionForeground);}
+.modal-body label.converter-input-field > input {width: 100%; min-width: 0; margin: 0; padding: 5px 8px; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-input-border, transparent); font: inherit;}
 
 .modal-body .converter-path-row input {
     flex: 1 1 auto;
@@ -164,7 +141,6 @@ export const MODAL_STYLES = `
     font: inherit;
 }
 
-.settings-modal > .modal-title {border-bottom: none;}
 .settings-tabs {display: flex; gap: 0; padding: 0; border-top: none; border-bottom: 1px solid var(--vscode-panel-border);}
 
 .settings-tab {
@@ -180,13 +156,7 @@ export const MODAL_STYLES = `
 
 .settings-tab + .settings-tab {margin-left: 0px;}
 .settings-tab:hover {color: var(--vscode-foreground); background: var(--vscode-list-hoverBackground); border-color: var(--vscode-focusBorder);}
-
-.settings-tab.active {
-    color: var(--vscode-foreground);
-    background: var(--vscode-list-hoverBackground);
-    border-color: var(--vscode-focusBorder);
-    border-bottom-color: var(--vscode-focusBorder);
-}
+.settings-tab.active {color: var(--vscode-foreground); background: var(--vscode-list-hoverBackground); border-color: var(--vscode-focusBorder); border-bottom-color: var(--vscode-focusBorder);}
 
 .settings-tab-content {flex: 1;}
 .settings-modal {width: min(460px, 92vw); height: 440px; max-height: 90vh;}
@@ -197,6 +167,10 @@ export const MODAL_STYLES = `
 .settings-section-separator {width: 100%; height: 1px; margin: 3px 0; background: var(--vscode-panel-border);}
 .modal-body label.settings-number-row {display: grid; grid-template-columns: minmax(0, 1fr) 140px; align-items: center; gap: 12px;}
 .settings-number-row input[type="number"] {width: 100px; min-width: 100px; justify-self: end;}
+
+#settings-content-password-generator .settings-number-row {display: grid; grid-template-columns: minmax(0, 1fr) 174px; align-items: center; gap: 12px;}
+#settings-content-password-generator #s-genlen,
+#settings-content-password-generator #s-default-uuid-type {width: 174px; min-width: 174px; max-width: 174px; box-sizing: border-box; justify-self: end;}
 
 .converter-file-name-row > input {
     box-sizing: border-box;
@@ -247,8 +221,6 @@ export const MODAL_STYLES = `
 .converter-title-icon {width: 16px; height: 16px; object-fit: contain;}
 .converter-title img {margin-top: 3px;}
 
-.about-modal > .modal-title {border-bottom: none;}
-
 .converter-modal-body {flex: 1; min-width: 0; min-height: 0; overflow: hidden;}
 
 #converter-file-content,
@@ -257,7 +229,6 @@ export const MODAL_STYLES = `
 
 #converter-base64-content,
 #converter-yaml-json-content {flex: 1; flex-direction: column; gap: 12px; min-width: 0;}
-
 #converter-yaml-json-content .base64-columns {height: 100%;}
 
 .base64-toolbar {display: flex; align-items: end; gap: 12px;}
@@ -340,10 +311,7 @@ export const MODAL_STYLES = `
 
 .archive-password-row {
     display: grid;
-    grid-template-columns:
-        minmax(0, 1fr)
-        34px
-        90px;
+    grid-template-columns: minmax(0, 1fr) 34px 90px;
     align-items: stretch;
     gap: 6px;
     width: 100%;
@@ -352,17 +320,12 @@ export const MODAL_STYLES = `
 .archive-password-input input {width: 100%; min-width: 0;}
 .archive-password-toggle {flex: 0 0 34px; width: 34px; min-width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center;}
 .archive-password-toggle .codicon {font-size: 16px;}
-#archive-password-generate {flex: 0 0 auto;}
-
 .archive-password-action-spacer {width: 90px; min-width: 90px; visibility: hidden; pointer-events: none;}
-#archive-password-generate {width: 90px; min-width: 90px;}
+#archive-password-generate {flex: 0 0 auto; width: 90px; min-width: 90px;}
 
 .archive-password-strength-row {
     display: grid;
-    grid-template-columns:
-        minmax(0, 1fr)
-        34px
-        90px;
+    grid-template-columns: minmax(0, 1fr) 34px 90px;
     align-items: center;
     gap: 6px;
     width: 100%;
@@ -408,6 +371,54 @@ export const MODAL_STYLES = `
 
 .password-generator-footer {justify-content: space-between;}
 .password-generator-actions {display: flex; align-items: center; gap: 8px;}
+.password-generator-footer #gen-close {margin-left: auto;}
+
+.generator-modal {width: min(560px, 94vw); min-height: 430px; max-height: 90vh;}
+
+#gen-output {font-family: var(--vscode-editor-font-family); font-size: var(--vscode-editor-font-size);}
+.generator-tabs {display: flex; gap: 0; padding: 0; border-bottom: 1px solid var(--vscode-panel-border);}
+.generator-tab {padding: 7px 12px; background: transparent; color: var(--vscode-descriptionForeground); border: 1px solid var(--vscode-widget-border); border-bottom: 2px solid transparent; border-radius: 3px 3px 0 0; cursor: pointer; font: inherit;}
+.generator-tab + .generator-tab {margin-left: 0;}
+.generator-tab:hover {color: var(--vscode-foreground); background: var(--vscode-list-hoverBackground); border-color: var(--vscode-focusBorder);}
+.generator-tab.active {color: var(--vscode-foreground); background: var(--vscode-list-hoverBackground); border-color: var(--vscode-focusBorder); border-bottom-color: var(--vscode-focusBorder);}
+.generator-tab-content {flex: 1; min-height: 0; overflow-y: auto;}
+
+.modal-body .uuid-option-row {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+}
+
+.uuid-main-options-row,
+.uuid-namespace-name-row {
+    display: grid;
+    grid-template-columns: 78px 110px 122px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    width: 100%;
+    min-width: 0;
+}
+
+.uuid-main-options-row > label,
+.uuid-namespace-name-row > label {display: block; width: auto; margin: 0; white-space: nowrap;}
+
+.uuid-main-options-row label[for="uuid-count"] {grid-column: 1; grid-row: 1;}
+.uuid-main-options-row #uuid-count {grid-column: 2; grid-row: 1; width: 110px; min-width: 110px; max-width: 110px; box-sizing: border-box;}
+.uuid-main-options-row label[for="uuid-type"] {grid-column: 3; grid-row: 1; justify-self: end; margin: 0;}
+.uuid-main-options-row #uuid-type {grid-column: 4; grid-row: 1; width: 100%; min-width: 0; box-sizing: border-box;}
+
+.uuid-namespace-name-row label[for="uuid-namespace"] {grid-column: 1; grid-row: 1;}
+.uuid-namespace-name-row #uuid-namespace {grid-column: 2; grid-row: 1; width: 110px; min-width: 110px; max-width: 110px; box-sizing: border-box;}
+.uuid-namespace-name-row label[for="uuid-name"] {grid-column: 3; grid-row: 1; justify-self: end; margin: 0;}
+.uuid-namespace-name-row #uuid-name {grid-column: 4; grid-row: 1; width: 100%; min-width: 0; box-sizing: border-box;}
+
+.uuid-option-row input,
+.uuid-option-row select {min-width: 0; box-sizing: border-box;}
+
+#uuid-custom-namespace {width: 100%; min-width: 0; box-sizing: border-box;}
+.uuid-output {display: block; width: 100%; min-width: 0; min-height: 150px; resize: vertical; box-sizing: border-box; font-family: var(--vscode-editor-font-family); line-height: 1.5; white-space: pre;}
+#uuid-error {margin-top: 2px;}
 
 .crypto-unlock-password-row {display: grid; grid-template-columns: minmax(0, 1fr) 36px; gap: 8px; align-items: center;}
 .crypto-unlock-password-input {min-width: 0;}
@@ -417,145 +428,11 @@ export const MODAL_STYLES = `
 .unlock-password-input {min-width: 0;}
 .unlock-password-row .archive-password-toggle {width: 32px; height: 32px; margin: 0;}
 
-.about-modal {
-    width: min(840px, 96vw);
-    height: min(630px, 90vh);
-}
-
-.about-combined-content {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 0;
-    min-height: 0;
-    padding: 8px 10px 6px;
-    overflow-y: auto;
-}
-
-.about-summary {
-    display: grid;
-    grid-template-columns: 128px minmax(0, 1fr);
-    align-items: start;
-    gap: 2px;
-    width: 100%;
-    min-width: 0;
-    position: relative;
-    top: -4px;
-    margin-bottom: -4px;
-}
-
-.about-combined-logo {
-    width: 120px;
-    height: 120px;
-    justify-self: start;
-    object-fit: contain;
-    transform: translate(-14px, -4px);
-}
-
-.about-summary-details {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    min-width: 0;
-    margin-left: -12px;
-}
-
-.about-description {
-    width: 100%;
-    max-width: none;
-    line-height: 1.35;
-    color: var(--vscode-foreground);
-}
-
-.about-version {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.about-copyright {
-    color: var(--vscode-descriptionForeground);
-}
-
-.about-copyright a {
-    color: var(--vscode-textLink-foreground);
-    text-decoration: none;
-}
-
-.about-copyright a:hover {
-    text-decoration: underline;
-}
-
-.about-combined-separator {
-    flex: 0 0 1px;
-    width: calc(100% + 8px);
-    height: 1px;
-    margin: -10px -4px 0;
-    background: var(
-        --vscode-widget-border,
-        var(--vscode-panel-border)
-    );
-}
-
-.about-formats-title {
-    flex: 0 0 auto;
-    margin: 3px 0 4px;
-    color: var(--vscode-foreground);
-    font-weight: 600;
-    text-align: center;
-}
-
-.about-combined-formats {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    width: calc(100% + 24px);
-    margin: 0 -20px;
-}
-
-.about-combined-formats .about-supports-row {
-    display: grid;
-    grid-template-columns: 66px minmax(0, 1fr);
-    align-items: start;
-    gap: 1px;
-    width: 100%;
-}
-
-.about-combined-formats .about-supports-row span {
-    min-width: 0;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-}
-
-.about-combined-formats .about-supports-row span {
-    min-width: 0;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-}
-
-@media (max-width: 560px) {
-    .about-summary {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-
-    .about-combined-logo {
-        justify-self: center;
-        transform: translateY(-4px);
-    }
-
-    .about-summary-details {
-        align-items: center;
-        margin-left: 0;
-        text-align: center;
-    }
-
-    .about-combined-formats .about-supports-row {
-        grid-template-columns: 1fr;
-        gap: 3px;
-    }
-}
+.uuid-generator-buttons {display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0;}
+.uuid-generator-buttons-right {display: flex; align-items: center; gap: 8px; margin-left: auto;}
+.uuid-generator-buttons #uuid-regenerate {min-width: 76px;}
+.uuid-generator-buttons #uuid-show-qr,
+.uuid-generator-buttons #uuid-copy,
+.uuid-generator-buttons #uuid-save-txt {min-width: 76px;}
 
 `;

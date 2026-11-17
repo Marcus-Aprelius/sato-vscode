@@ -1,6 +1,6 @@
-import { byId } from "../dom";
 import { vscode } from "../globals";
 import { closeModal, openModal } from "./modalLifecycle";
+import { byId, hideMessage, showMessage, setElementVisible } from "../dom";
 import { detectKeyboardLayoutFromText, setKeyboardLayout, updateCapsLockWarning, updateKeyboardLayoutFromEvent } from "./inputHints";
 
 const PASSWORD_INPUT_ID = "archive-unlock-password";
@@ -10,37 +10,27 @@ const ERROR_ID = "archive-unlock-error";
 
 export function openArchiveUnlockModal(): void {
     const password = byId<HTMLInputElement>(PASSWORD_INPUT_ID);
-    const error = byId<HTMLElement>(ERROR_ID);
-    const capsWarning = byId<HTMLElement>(CAPS_LOCK_WARNING_ID);
-
     password.value = "";
-    error.textContent = "";
-    error.style.display = "none";
-    capsWarning.style.display = "none";
-
+    hideMessage(ERROR_ID);
+    setElementVisible(CAPS_LOCK_WARNING_ID, false);
     setKeyboardLayout(LAYOUT_INDICATOR_ID, "ENG");
     openModal("archive-unlock-modal");
-
-    setTimeout(() => {password.focus();}, 0);
+    setTimeout(() => { password.focus(); }, 0);
 }
 
 export function showArchiveUnlockError(
     message: string
 ): void {
     const password = byId<HTMLInputElement>(PASSWORD_INPUT_ID);
-    const error = byId<HTMLElement>(ERROR_ID);
-
     password.value = "";
-    error.textContent = message;
-    error.style.display = "";
-
+    showMessage(ERROR_ID, message);
     setKeyboardLayout(LAYOUT_INDICATOR_ID, "ENG");
     password.focus();
 }
 
 export function bindArchiveUnlockModalActions(): void {
     byId("archive-unlock-cancel").addEventListener("click", closeArchiveUnlockModal);
-    byId("archive-unlock-ok").addEventListener( "click", submitArchivePassword);
+    byId("archive-unlock-ok").addEventListener("click", submitArchivePassword);
 
     const password = byId<HTMLInputElement>(PASSWORD_INPUT_ID);
 
@@ -78,20 +68,15 @@ export function bindArchiveUnlockModalActions(): void {
         setKeyboardLayout(LAYOUT_INDICATOR_ID, detected || "ENG");
     });
 
-    password.addEventListener("blur", () => {byId<HTMLElement>(CAPS_LOCK_WARNING_ID).style.display = "none";});
+    password.addEventListener("blur", () => { setElementVisible(CAPS_LOCK_WARNING_ID, false); });
 }
 
 export function closeArchiveUnlockModal(): void {
-    const password = byId<HTMLInputElement>(PASSWORD_INPUT_ID);
-    const error = byId<HTMLElement>(ERROR_ID);
-    const capsWarning = byId<HTMLElement>(CAPS_LOCK_WARNING_ID);
-
-    password.value = "";
-    error.textContent = "";
-    error.style.display = "none";
-    capsWarning.style.display = "none";
-
+    byId<HTMLInputElement>(PASSWORD_INPUT_ID).value = "";
+    hideMessage(ERROR_ID);
+    setElementVisible(CAPS_LOCK_WARNING_ID, false);
     setKeyboardLayout(LAYOUT_INDICATOR_ID, "ENG");
+
     closeModal();
 }
 

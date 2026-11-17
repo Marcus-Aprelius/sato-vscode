@@ -18,10 +18,9 @@ export function configureEditorLifecycle(
     runtime: EditorLifecycleRuntime
 ): void {
     const {document, panel} = editor;
-
-    editor.unlock = async () => {await openDocument(document, panel, runtime);};
-    editor.lock = () => {runtime.clearAutoLock(editor); clearDocumentState(document); panel.webview.postMessage({type: "vaultLocked"});};
-    editor.reload = async () => {runtime.clearAutoLock(editor); clearDocumentState(document); await openDocument(document, panel, runtime);};
+    editor.unlock = async () => { await openDocument(document, panel, runtime); };
+    editor.lock = () => { runtime.clearAutoLock(editor); clearDocumentState(document); panel.webview.postMessage({type: "vaultLocked"}); };
+    editor.reload = async () => { runtime.clearAutoLock(editor); clearDocumentState(document); await openDocument(document, panel, runtime); };
 }
 
 async function openDocument(
@@ -31,19 +30,16 @@ async function openDocument(
 ): Promise<void> {
     if (isArchiveUri(document.uri)) {
         await runtime.openArchiveFile(document, panel);
-
         return;
     }
 
     if (isCertificateLikeUri(document.uri)) {
         await runtime.openCertificateFile(document, panel);
-
         return;
     }
 
     if (isOnePifUri(document.uri)) {
         await runtime.openOnePifFile(document, panel);
-
         return;
     }
 

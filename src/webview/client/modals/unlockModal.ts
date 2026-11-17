@@ -1,6 +1,7 @@
 import { vscode } from "../globals";
-import { maybeById } from "../dom";
 import { closeModal, openModal } from "./modalLifecycle";
+import { hideMessage, maybeById, setElementVisible } from "../dom";
+import { bindPasswordVisibilityToggle, resetPasswordVisibility } from "./passwordVisibility";
 
 import {
     detectKeyboardLayoutFromText,
@@ -9,56 +10,40 @@ import {
     updateKeyboardLayoutFromEvent
 } from "./inputHints";
 
+const PASSWORD_INPUT_ID = "unlock-password";
+const PASSWORD_TOGGLE_ID = "unlock-password-toggle";
+
 export function openUnlockModal(): void {
-    const password = maybeById<HTMLInputElement>("unlock-password");
-    const error = maybeById<HTMLElement>("unlock-error");
+    const password = maybeById<HTMLInputElement>(PASSWORD_INPUT_ID);
 
     if (password) {
         password.value = "";
+
+        resetPasswordVisibility(PASSWORD_INPUT_ID, PASSWORD_TOGGLE_ID);
         setKeyboardLayout("ENG");
-
-        const capsWarning = maybeById<HTMLElement>("unlock-capslock-warning");
-
-        if (capsWarning) {
-            capsWarning.style.display = "none";
-        }
+        setElementVisible("unlock-capslock-warning", false);
     }
 
-    if (error) {
-        error.style.display = "none";
-        error.textContent = "";
-    }
-
+    hideMessage("unlock-error");
     openModal("unlock-modal");
 
-    setTimeout(() => {
-        const input = maybeById<HTMLInputElement>("unlock-password");
-
-        if (input) {
-            input.focus();
-        }
-    }, 0);
+    setTimeout(() => { maybeById<HTMLInputElement>(PASSWORD_INPUT_ID)?.focus(); }, 0);
 }
 
 export function closeUnlockModal(): void {
-    const password = maybeById<HTMLInputElement>("unlock-password");
-    const error = maybeById<HTMLElement>("unlock-error");
+    const password = maybeById<HTMLInputElement>(PASSWORD_INPUT_ID);
 
     if (password) {
         password.value = "";
     }
-    setUnlockPasswordVisibility(false);
 
-    if (error) {
-        error.style.display = "none";
-        error.textContent = "";
-    }
-
+    resetPasswordVisibility(PASSWORD_INPUT_ID, PASSWORD_TOGGLE_ID);
+    hideMessage("unlock-error");
     closeModal();
 }
 
 export function submitUnlockPassword(): void {
-    const input = maybeById<HTMLInputElement>("unlock-password");
+    const input = maybeById<HTMLInputElement>(PASSWORD_INPUT_ID)
 
     if (!input) {
         return;
@@ -78,57 +63,20 @@ export function setKeyboardLayout(layout: string): void {
     setInputKeyboardLayout("unlock-layout", layout);
 }
 
-function toggleUnlockPasswordVisibility(): void {
-    const input = maybeById<HTMLInputElement>("unlock-password");
-
-    if (!input) {
-        return;
-    }
-
-    setUnlockPasswordVisibility(input.type === "password");
-    input.focus();
-}
-
-function setUnlockPasswordVisibility(
-    show: boolean
-): void {
-    const input = maybeById<HTMLInputElement>("unlock-password");
-    const button = maybeById<HTMLButtonElement>("unlock-password-toggle");
-
-    if (input) {
-        input.type = show ? "text" : "password";
-    }
-
-    if (!button) {
-        return;
-    }
-
-    const label = show ? "Hide password" : "Show password";
-    button.title = label;
-    button.setAttribute("aria-label", label);
-    button.setAttribute("aria-pressed", String(show));
-    const icon = button.querySelector<HTMLElement>(".codicon");
-
-    if (icon) {
-        icon.className = show ? "codicon codicon-eye-closed" : "codicon codicon-eye";
-    }
-}
-
 function updateUnlockInputHints(event: KeyboardEvent): void {
-    updateKeyboardLayoutFromEvent(event, "unlock-password", "unlock-layout");
+    updateKeyboardLayoutFromEvent(event, PASSWORD_INPUT_ID, "unlock-layout");
     updateCapsLockWarning(event, "unlock-capslock-warning");
 }
 
 export function bindUnlockModalActions(): void {
     maybeById("unlock-cancel")?.addEventListener("click", closeUnlockModal);
     maybeById("unlock-ok")?.addEventListener("click", submitUnlockPassword);
-    maybeById("unlock-password-toggle")?.addEventListener("click", toggleUnlockPasswordVisibility);
+    bindPasswordVisibilityToggle(PASSWORD_INPUT_ID, PASSWORD_TOGGLE_ID);
 
-    const unlockPassword = maybeById<HTMLInputElement>("unlock-password");
+    const unlockPassword = maybeById<HTMLInputElement>(PASSWORD_INPUT_ID)
 
     if (unlockPassword) {
-        unlockPassword.addEventListener("keydown", (event) => {
-            updateUnlockInputHints(event);
+        unlockPassword.addEventListener("keydown", (event) => { updateUnlockInputHints(event);
 
             if (event.key === "Enter") {
                 submitUnlockPassword();
@@ -140,16 +88,14 @@ export function bindUnlockModalActions(): void {
         });
 
         unlockPassword.addEventListener("keyup", updateUnlockInputHints);
-
-        unlockPassword.addEventListener("input", () => {
-            const detected = detectKeyboardLayoutFromText(unlockPassword.value);
+        unlockPassword.addEventListener("input", () => { const detected = detectKeyboardLayoutFromText(unlockPassword.value);
 
             if (detected) {
                 setKeyboardLayout(detected);
             }
         });
 
-        unlockPassword.addEventListener("focus", () => {setKeyboardLayout(detectKeyboardLayoutFromText(unlockPassword.value) || "ENG");});
+        unlockPassword.addEventListener("focus", () => { setKeyboardLayout(detectKeyboardLayoutFromText(unlockPassword.value) || "ENG"); });
     }
 }
    

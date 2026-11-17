@@ -16,7 +16,6 @@ export const CONTEXT_MENU_STYLES = `
 
 .ctx-item {display: flex; align-items: center; gap: 8px; padding: 4px 14px; cursor: pointer; user-select: none;}
 .ctx-item-label {flex: 1;}
-.ctx-item-icon {font-size: 14px; opacity: 0.95;}
 .ctx-item-icon-left {flex: 0 0 auto;}
 .ctx-item-icon-right {flex: 0 0 auto; margin-left: auto;}
 .ctx-item-icon.unlocked {color: var(--vscode-charts-yellow);}
@@ -28,20 +27,9 @@ export const CONTEXT_MENU_STYLES = `
     color: var(--vscode-menu-selectionForeground, var(--vscode-list-activeSelectionForeground));
 }
 
-.ctx-sep {
-    height: 1px;
-    background: var(--vscode-menu-separatorBackground, var(--vscode-panel-border));
-    margin: 4px 0;
-}
-
-.ctx-item.disabled {
-    opacity: 0.45;
-    cursor: default;
-    color: var(--vscode-disabledForeground, var(--vscode-descriptionForeground));
-}
-
+.ctx-sep {height: 1px; background: var(--vscode-menu-separatorBackground, var(--vscode-panel-border)); margin: 4px 0;}
+.ctx-item.disabled {opacity: 0.45; cursor: default; color: var(--vscode-disabledForeground, var(--vscode-descriptionForeground));}
 .ctx-item.disabled:hover {background: transparent; color: var(--vscode-disabledForeground, var(--vscode-descriptionForeground));}
-
 .ctx-item-parent {position: relative;}
 
 .ctx-submenu {
@@ -63,5 +51,17 @@ export const CONTEXT_MENU_STYLES = `
 .ctx-submenu.open {display: block;}
 .ctx-submenu.open-left {right: 100%; left: auto;}
 .ctx-submenu .ctx-item {color: var(--vscode-menu-foreground, var(--vscode-foreground));}
+
+.ctx-heading {
+    padding: 7px 12px 4px;
+    color: var(--vscode-descriptionForeground);
+    font-family: var(--vscode-font-family);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    cursor: default;
+    user-select: none;
+}
 
 `;

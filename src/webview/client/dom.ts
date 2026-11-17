@@ -35,23 +35,61 @@ export function createDiv(className?: string): HTMLDivElement {
     return div;
 }
 
-export function createButton(className: string, text: string): HTMLButtonElement {
+export function createButton(
+    className: string,
+    text: string
+): HTMLButtonElement {
     const button = document.createElement("button");
+    button.type = "button";
     button.className = className;
     button.textContent = text;
 
     return button;
 }
 
-export function createCopyIconButton(title = "Copy"): HTMLButtonElement {
+export function createCopyIconButton(
+    title = "Copy"
+): HTMLButtonElement {
     const button = document.createElement("button");
+    button.type = "button";
     button.className = "icon-btn";
     button.title = title;
     button.setAttribute("aria-label", title);
 
     const icon = document.createElement("span");
     icon.className = "codicon codicon-copy";
+    icon.setAttribute("aria-hidden", "true");
     button.appendChild(icon);
 
     return button;
+}
+
+export function hideMessage(id: string): void {
+    const element = byId<HTMLElement>(id);
+    element.textContent = "";
+    element.style.display = "none";
+}
+
+export function showMessage(
+    id: string,
+    message: string
+): void {
+    const element = byId<HTMLElement>(id);
+    element.textContent = message;
+    element.style.display = "";
+}
+
+export function setElementVisible(
+    id: string,
+    visible: boolean
+): void {
+    byId<HTMLElement>(id).style.display = visible ? "" : "none";
+}
+
+export function setElementVisibility(
+    id: string,
+    visible: boolean
+): void {
+    const element = byId<HTMLElement>(id);
+    element.style.visibility = visible ? "visible" : "hidden";
 }

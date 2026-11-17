@@ -100,8 +100,12 @@ export async function handleArchiveMessage(
             await validateSelectedVsixPackage(document);
             return true;
 
+        case "installVsixPackageAndReload":
+            await installSelectedVsixPackage(document, true);
+            return true;
+
         case "installVsixPackage":
-            await installSelectedVsixPackage(document);
+            await installSelectedVsixPackage(document, false);
             return true;
 
         case "extractArchiveAll":
@@ -198,7 +202,7 @@ async function selectArchive(
     });
 
     if (selectedArchive.inspection.encrypted && !selectedArchive.password) {
-        setTimeout(() => {void panel.webview.postMessage({type: "openArchiveUnlock"});}, 100);
+        setTimeout(() => { void panel.webview.postMessage({type: "openArchiveUnlock"}); }, 100);
     }
 }
 
@@ -610,7 +614,8 @@ async function validateSelectedVsixPackage(
 }
 
 async function installSelectedVsixPackage(
-    document: VaultDocument
+    document: VaultDocument,
+    reloadAutomatically: boolean
 ): Promise<void> {
     const filePath = selectedVsixPath(document);
 
@@ -632,26 +637,37 @@ async function installSelectedVsixPackage(
         }
 
         const extensionName = validation.displayName || validation.extensionName || pathBaseName(filePath);
-
         const publisher = validation.publisher || "Unknown";
         const version = validation.version || "Unknown";
+        const installAction = reloadAutomatically ? "Install and Reload Window" : "Install";
+        const reloadNotice = reloadAutomatically ? "\n\nThe current window will reload after installation." : "";
 
         const answer = await vscode.window.showWarningMessage(
             `Install "${extensionName}"?\n\n` +
             `Publisher: ${publisher}\n` +
             `Version: ${version}\n\n` +
             "The extension will be installed into the current " +
-            "VS Code environment.",
+            `VS Code environment.${reloadNotice}`,
             {modal: true},
-            "Install"
+            installAction
         );
 
-        if (answer !== "Install") {
+        if (answer !== installAction) {
             return;
         }
 
         await vscode.commands.executeCommand("workbench.extensions.installExtension", vscode.Uri.file(filePath));
-        const reloadAnswer = await vscode.window.showInformationMessage(`${extensionName} ${version} was installed successfully.`, "Reload Window", "Later");
+
+        if (reloadAutomatically) {
+            await vscode.commands.executeCommand("workbench.action.reloadWindow");
+            return;
+        }
+
+        const reloadAnswer = await vscode.window.showInformationMessage(
+            `${extensionName} ${version} was installed successfully.`,
+            "Reload Window",
+            "Later"
+        );
 
         if (reloadAnswer === "Reload Window") {
             await vscode.commands.executeCommand("workbench.action.reloadWindow");
@@ -860,10 +876,10 @@ async function showArchiveInfo(
         ["File path", inspection.filePath]
     ].filter((row): row is [string, string] => row[1] !== "");
 
-    const sent = await panel.webview.postMessage({type: "dbInfo", info: {title: inspection.format === "deb" ? "DEB Package Info" : "Archive Info", rows}});
+    const sent = await panel.webview.postMessage({type: "dbInfo", info: {title: "Properties", rows}});
 
     if (!sent) {
-        console.error("SATO: failed to send Archive Info to the webview.");
+        console.error("SATO: failed to send Properties to the webview.");
     }
 }
 
@@ -871,8 +887,7 @@ function readDebPackageInfo(
     filePath: string
 ): [string, string][] {
     const result = spawnSync(
-        "dpkg-deb",
-        ["--field", filePath],
+        "dpkg-deb", ["--field", filePath],
         {encoding: "utf8", timeout: 30000, maxBuffer: 4 * 1024 * 1024, windowsHide: true}
     );
 

@@ -48,6 +48,13 @@ export type MenuItem =
           children: MenuItem[];
           action?: never;
       }
+    | {
+        heading: string;
+        label?: never;
+        action?: never;
+        children?: never;
+        sep?: never;
+    }
     | { sep: true; };
 
 export interface EntryFormFields {

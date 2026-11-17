@@ -157,24 +157,6 @@ body {
     color: var(--vscode-disabledForeground, var(--vscode-descriptionForeground));
 }
 
-.btn.danger:disabled,
-.btn.danger:disabled:hover,
-.btn.danger:disabled:active {
-    opacity: 0.45;
-    cursor: default;
-    background: var(--vscode-button-secondaryBackground);
-    color: var(--vscode-disabledForeground, var(--vscode-descriptionForeground));
-}
-
-.btn.primary:disabled,
-.btn.primary:disabled:hover,
-.btn.primary:disabled:active {
-    opacity: 0.45;
-    cursor: default;
-    background: var(--vscode-button-secondaryBackground);
-    color: var(--vscode-disabledForeground, var(--vscode-descriptionForeground));
-}
-
 .icon-btn {
     display: inline-flex;
     align-items: center;
@@ -193,4 +175,5 @@ body {
 .icon-btn:hover {background: var(--vscode-toolbar-hoverBackground, var(--vscode-list-hoverBackground));}
 .icon-btn .codicon {font-size: 20px;}
 .empty {color: var(--vscode-descriptionForeground); padding: 12px;}
+
 `;

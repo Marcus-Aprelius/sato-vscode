@@ -1,6 +1,1 @@
-export {
-    renderError,
-    renderLocked,
-    renderVault,
-    type Settings
-} from "./webview/render";
+export { renderError, renderLocked, renderVault, type Settings } from "./webview/render";

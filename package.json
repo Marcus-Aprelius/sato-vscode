@@ -1,15 +1,15 @@
 {
   "name": "sato-vscode-ext",
   "displayName": "SATO Secrets",
-  "description": "Browse password vaults and crypto files directly inside VS Code.",
+  "description": "VSCode-compatible extension to manage vaults, archives and crypto files.",
   "publisher": "MarcusApreliusAntoninus",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "license": "MIT",
   "icon": "assets/sato.png",
   "bugs": {
     "url": "https://github.com/Marcus-Aprelius/sato-vscode/issues"
   },
-  "homepage": "https://github.com/Marcus-Aprelius/sato-vscode#readme",
+  "homepage": "https://marcus-aprelius.github.io/sato-vscode/index.html",
   "repository": {
     "type": "git",
     "url": "https://github.com/Marcus-Aprelius/sato-vscode.git"
@@ -58,7 +58,6 @@
     "pk8",
     "ppk",
     "age",
-    "pki",
     "jks",
     "jceks",
     "gpg",
@@ -451,7 +450,7 @@
     "commands": [
       {
         "command": "sato.openKdbx",
-        "title": "SATO: Open Vault or Crypto File",
+        "title": "SATO: Open Vault, Archive, or Crypto File",
         "category": "SATO"
       },
       {
@@ -489,6 +488,33 @@
           "maximum": 128,
           "description": "Default password length used by the generator."
         },
+        "sato.defaultUuidType": {
+            "type": "string",
+            "default": "v4",
+            "enum": [
+                "nil",
+                "max",
+                "v1",
+                "v3",
+                "v4",
+                "v5",
+                "v6",
+                "v7",
+                "v8"
+            ],
+            "enumDescriptions": [
+                "Nil UUID",
+                "Max UUID",
+                "UUID version 1",
+                "UUID version 3",
+                "UUID version 4",
+                "UUID version 5",
+                "UUID version 6",
+                "UUID version 7",
+                "UUID version 8"
+            ],
+            "description": "Default UUID type used when opening the UUID generator."
+        },
         "sato.confirmBeforeDelete": {
           "type": "boolean",
           "default": true,
@@ -505,15 +531,25 @@
           "enum": [
             "base64url",
             "base64",
+            "base64-mime",
             "base32",
             "base32hex",
+            "base32-crockford",
+            "base58-bitcoin",
+            "ascii85",
+            "z85",
             "hex"
           ],
           "enumDescriptions": [
             "Base64URL",
             "Base64",
+            "Base64 MIME",
             "Base32",
-            "Base32Hex",
+            "Base32hex",
+            "Base32 Crockford",
+            "Base58 Bitcoin",
+            "Ascii85",
+            "Z85",
             "Hex"
           ],
           "description": "Default format selected in the Base64 Converter."
@@ -642,6 +678,7 @@
     "kdbxweb": "^2.1.1",
     "password-safe": "^0.0.3",
     "qrcode": "^1.5.4",
+    "uuid": "11.1.1",
     "yaml": "^2.9.1",
     "yauzl": "^3.4.0"
   },

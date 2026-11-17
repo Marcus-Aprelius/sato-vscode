@@ -20,14 +20,10 @@ export function renderVaultDetails(
     entry: ClientEntry
 ): void {
     const emptyValuesCount = countVaultEmptyValues(entry);
-
     const emptyActions = document.createElement("div");
     emptyActions.className = "actions";
 
-    const toggleEmpty = createButton(
-        app.showVaultEmptyValues
-            ? "btn primary crypto-toggle-empty-btn"
-            : "btn danger crypto-toggle-empty-btn",
+    const toggleEmpty = createButton(app.showVaultEmptyValues ? "btn primary crypto-toggle-empty-btn" : "btn danger crypto-toggle-empty-btn",
         emptyValuesButtonText(app.showVaultEmptyValues, emptyValuesCount)
     );
 
@@ -45,7 +41,6 @@ export function renderVaultDetails(
 
     emptyActions.appendChild(toggleEmpty);
     container.appendChild(emptyActions);
-
     renderVaultValuesTable(container, entry);
 
     if (!isReadOnlyVault()) {
@@ -61,8 +56,7 @@ function renderVaultValuesTable(
     const fields = getVaultDetailFields(entry);
 
     for (const field of fields) {
-        const previewValue =
-            getVaultFieldPreviewValue(entry, field);
+        const previewValue = getVaultFieldPreviewValue(entry, field);
 
         if (!app.showVaultEmptyValues && !previewValue) {
             continue;
@@ -86,7 +80,6 @@ function renderVaultValuesTable(
         }
 
         const copy = createCopyIconButton("Copy");
-
         copy.disabled = !previewValue;
 
         copy.addEventListener("click", () => {
@@ -113,13 +106,11 @@ function renderPasswordField(
     field: string
 ): void {
     const input = document.createElement("input");
-
     input.type = "password";
     input.value = entry.hasPassword ? "••••••••" : "";
     input.readOnly = true;
     input.dataset.field = field;
     input.dataset.entryId = entry.id;
-
     value.appendChild(input);
 
     const reveal = createButton("btn field-action-btn", "Show");
@@ -155,14 +146,11 @@ function renderPlainField(
 ): void {
     const fieldText = getVaultFieldPreviewValue(entry, field);
     const span = document.createElement("span");
-
     span.textContent = fieldText || "(empty)";
-
     value.appendChild(span);
 
     if (field === "URL") {
         const go = createButton("btn field-action-btn", "Go");
-
         go.disabled = !fieldText;
         go.title = fieldText ? "Open URL" : "URL is empty";
 
@@ -186,15 +174,15 @@ function renderVaultActions(
     actions.className = "actions";
 
     const editButton = createButton("btn primary", "Edit");
-    editButton.addEventListener("click", () => {openEntryModal(entry.id);});
+    editButton.addEventListener("click", () => { openEntryModal(entry.id); });
     actions.appendChild(editButton);
 
     const duplicateButton = createButton("btn", "Duplicate");
-    duplicateButton.addEventListener("click", () => {vscode.postMessage({type: "duplicateEntry", entryId: entry.id});});
+    duplicateButton.addEventListener("click", () => { vscode.postMessage({type: "duplicateEntry", entryId: entry.id}); });
     actions.appendChild(duplicateButton);
 
     const deleteButton = createButton("btn danger", "Delete");
-    deleteButton.addEventListener("click", () => {vscode.postMessage({type: "deleteEntry", entryId: entry.id});});
+    deleteButton.addEventListener("click", () => { vscode.postMessage({type: "deleteEntry", entryId: entry.id}); });
     actions.appendChild(deleteButton);
 
     container.appendChild(actions);

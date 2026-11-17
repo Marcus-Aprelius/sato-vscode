@@ -1,4 +1,5 @@
 import * as kdbxweb from "kdbxweb";
+
 import { isWeakPassword } from "./security/passwordStrength";
 
 export interface EntryView {

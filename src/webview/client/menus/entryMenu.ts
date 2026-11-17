@@ -1,15 +1,9 @@
 import { vscode } from "../globals";
 import { openEntryModal } from "../modals";
 import { openDropdown } from "../contextMenu";
+import { app, getSelectedEntry, isCryptoFileView, isReadOnlyVault } from "../state";
 
 import type { MenuItem } from "../types";
-
-import {
-    app,
-    getSelectedEntry,
-    isCryptoFileView,
-    isReadOnlyVault
-} from "../state";
 
 export function openEntryMenu(button: HTMLElement): void {
     const crypto = isCryptoFileView();
@@ -21,9 +15,7 @@ export function openEntryMenu(button: HTMLElement): void {
     const items: MenuItem[] = [
         {
             label: "Add",
-            title: unavailable
-                ? unavailableTitle
-                : "Create new entry",
+            title: unavailable ? unavailableTitle : "Create new entry",
 
             disabled: unavailable,
             action: () => {
