@@ -1,9 +1,10 @@
 import { byId } from "./dom";
 import { vscode } from "./globals";
-import { openModal, openPrivateKeyPasswordModal } from "./modals";
 import { renderStatus } from "./status";
 import { renderDetails } from "./details";
 import { renderEntries } from "./entries";
+import { openModal, openPrivateKeyPasswordModal } from "./modals";
+import { isPasswordEditablePrivateKey } from "./privateKeySupport";
 import { openDropdown, openGroupMenu, showMenu } from "./contextMenu";
 import { app, entryIndex, groupIndex, resetCryptoUiState, isCryptoFileView } from "./state";
 import { fileCategoryFilterLabel, normalizeFileCategoryFilters, setFileCategoryFilters } from "./fileCategoryFilter";
@@ -118,7 +119,7 @@ function createFileCategoryFilterItem(
     return {
         label: selected ? `✓ ${label}` : label,
         title: `Show only ${label.toLowerCase()}`,
-        action: () => {setFileCategoryFilters([category]); renderTree();}
+        action: () => { setFileCategoryFilters([category]); renderTree(); }
     };
 }
 
@@ -395,8 +396,7 @@ function openCryptoFileMenu(
             if (!keyStore) {
                 items.push({
                     label: "Remove Password...",
-                    action: () => {openPrivateKeyPasswordModal(entry.id, "remove");
-                    }
+                    action: () => { openPrivateKeyPasswordModal(entry.id, "remove"); }
                 });
             }
 
@@ -486,38 +486,6 @@ function openCryptoFileMenu(
     );
 
     showMenu(x, y, items);
-}
-
-function isPasswordEditablePrivateKey(
-    entry: EntryView
-): boolean {
-    const filePath = entry.values?.["File path"] || "";
-
-    if (filePath.toLowerCase().endsWith(".bak")) {
-        return false;
-    }
-
-    const normalizedPath = filePath.replace(/\\/g, "/").toLowerCase();
-    const supportedPkcs12 = normalizedPath.endsWith(".p12") || normalizedPath.endsWith(".pfx");
-    const supportedAge = normalizedPath.endsWith(".age");
-    const supportedLuks = normalizedPath.endsWith(".luks");
-    const luksContainer = entry.values?.Type === "LUKS Encrypted Container" || entry.values?.Type === "LUKS1 Encrypted Container" || entry.values?.Type === "LUKS2 Encrypted Container";
-    const supportedOpenPgp = normalizedPath.endsWith(".gpg") || normalizedPath.endsWith(".pgp") || normalizedPath.endsWith(".asc");
-    const openPgpPrivateKey = entry.values?.Type === "OpenPGP Private Key";
-    const fileName = normalizedPath.split("/").at(-1) || "";
-    const supportedPpk = normalizedPath.endsWith(".ppk");
-    const supportedKeyStore = normalizedPath.endsWith(".jks") || normalizedPath.endsWith(".jceks");
-    const supportedExtension = [".pem", ".key", ".p8", ".pk8"].some(extension => normalizedPath.endsWith(extension));
-    const supportedOpenSshKey = ["id_rsa", "id_ecdsa", "id_ed25519"].includes(fileName);
-    const privateKeyType = ["Private Key", "RSA Private Key", "EC Private Key"].includes(entry.values?.Type || "");
-
-    return (supportedExtension && privateKeyType) ||
-        (supportedOpenSshKey && entry.values?.Type === "OpenSSH Private Key") ||
-        (supportedPpk && entry.values?.Type === "PuTTY Private Key") ||
-        (supportedKeyStore && (entry.values?.Type === "Java KeyStore" || entry.values?.Type === "Java Cryptography Extension KeyStore")) ||
-        (supportedPkcs12 && entry.values?.Type === "PKCS#12 Container") ||
-        (supportedAge && entry.values?.Type === "age Encrypted File" && entry.values?.Protection === "Passphrase") ||
-        (supportedOpenPgp && openPgpPrivateKey) || (supportedLuks && luksContainer);
 }
 
 function isJavaKeyStore(

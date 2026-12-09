@@ -8,10 +8,7 @@
 
 # TypeScript sources and tests
 src/**
-test/**
-tests/**
 coverage/**
-todo/**
 tools/**
 
 # Build and maintenance scripts

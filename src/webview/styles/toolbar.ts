@@ -19,8 +19,6 @@ export const TOOLBAR_STYLES = `
     border-radius: 3px;
 }
 
-.toolbar button:disabled {opacity: 0.5; cursor: default;}
-
 #btn-file,
 #btn-entry,
 #btn-folder,
@@ -61,16 +59,5 @@ export const TOOLBAR_STYLES = `
     font: inherit;
     min-width: 120px;
 }
-
-.toolbar button:disabled,
-.btn:disabled {
-    opacity: 0.45;
-    cursor: default;
-    background: var(--vscode-button-secondaryBackground);
-    color: var(--vscode-disabledForeground, var(--vscode-descriptionForeground));
-}
-
-.toolbar button:disabled:hover,
-.btn:disabled:hover {background: var(--vscode-button-secondaryBackground);}
 
 `;

@@ -1,19 +1,18 @@
-import { byId } from "./dom";
+import { byId, setElementVisible } from "./dom";
 import { countCryptoEmptyValues } from "./details/emptyValues";
 import { DAY_MILLISECONDS, parseDateTimestamp } from "./dateFormat";
 import { app, entryIndex, isCryptoFileView, isReadOnlyVault, vaultFormat } from "./state";
 
 export function renderStatus(): void {
     const bar = byId<HTMLElement>("statusbar");
-
     bar.innerHTML = "";
 
-    if (app.settings && app.settings.showStatusBar === false) {
-        bar.style.display = "none";
+    if (app.settings?.showStatusBar === false) {
+        setElementVisible("statusbar", false);
         return;
     }
 
-    bar.style.display = "";
+    setElementVisible("statusbar", true);
 
     const item = (
         label: string,
@@ -98,9 +97,11 @@ function renderArchiveStatus(
     }
 
     item("Mode", editable ? "Editable" : "Read-only");
+
     if (selectedArchive?.backup) {
         item("Backup", "Yes");
     }
+
     item("Files", summary.files);
     item("Folders", summary.folders);
     item("Packed", formatCompactBytes(summary.packed), "", "", "", `${summary.packed} bytes`);
@@ -121,7 +122,6 @@ function renderCryptoStatus(
 ): void {
     const entry = app.selectedEntryId ? entryIndex.get(app.selectedEntryId) : undefined;
     const values = entry?.values || {};
-
     item("Type", values.Type || "Crypto file");
 
     if (values.Status) {

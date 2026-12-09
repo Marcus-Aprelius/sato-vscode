@@ -25,14 +25,8 @@ export function openViewMenu(
         {
             label: "Show Only",
             title: "Select the file categories displayed in the first column",
-
             children: [
-                {
-                    label: allSelected ? "✓ All" : "All",
-                    title: "Show all file formats supported by SATO",
-                    action: () => {setFileCategoryFilters(["all"]);}
-
-                },
+                { label: allSelected ? "✓ All" : "All", title: "Show all file formats supported by SATO", action: () => { setFileCategoryFilters(["all"]); }},
                 { sep: true },
                 createCategoryMenuItem("Vaults", "vaults", selectedCategories),
                 createCategoryMenuItem("Archives", "archives", selectedCategories),
@@ -64,27 +58,14 @@ export function openViewMenu(
         {
             label: "Theme",
             title: "Select the SATO color theme",
-
             children: [
-                {
-                    label: app.settings.theme === "vscode" ? "✓ VS Code Theme" : "VS Code Theme",
-                    action: () => {selectTheme("vscode");}
-                },
-                {
-                    label: app.settings.theme === "dark" ? "✓ Dark" : "Dark",
-                    action: () => {selectTheme("dark");}
-                },
-                {
-                    label: app.settings.theme === "gray" ? "✓ Gray" : "Gray",
-                    action: () => {selectTheme("gray");}
-                },
-                {
-                    label: app.settings.theme === "light" ? "✓ Light" : "Light",
-                    action: () => {selectTheme("light");}
-                }
+                { label: app.settings.theme === "vscode" ? "✓ VS Code Theme" : "VS Code Theme", action: () => { selectTheme("vscode"); }},
+                { label: app.settings.theme === "dark" ? "✓ Dark" : "Dark", action: () => { selectTheme("dark"); }},
+                { label: app.settings.theme === "gray" ? "✓ Gray" : "Gray", action: () => { selectTheme("gray"); }},
+                { label: app.settings.theme === "light" ? "✓ Light" : "Light", action: () => { selectTheme("light"); }}
             ]
         },
-        { sep: true},
+        { sep: true },
         {
             label:app.settings.showStatusBar ? "✓ Show Status Bar" : "Show Status Bar",
             title: app.settings.showStatusBar ? "Hide status bar" : "Show status bar",

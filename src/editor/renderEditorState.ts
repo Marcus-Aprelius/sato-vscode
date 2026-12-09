@@ -58,7 +58,8 @@ export function renderLockedShell(
         GIT_COMMIT
     );
 
-    setTimeout(() => {panel.webview.postMessage({type: "vaultLocked"});
+    setTimeout(() => {
+        panel.webview.postMessage({type: "vaultLocked"});
 
         if (openUnlockModal) {
             panel.webview.postMessage({type: "openUnlockModal"});
@@ -277,7 +278,7 @@ function createResourceUris(extensionUri: vscode.Uri): {
 } {
     return {
         logoUri: vscode.Uri.joinPath(extensionUri, "assets", "sato.png"),
-        toolbarLogoUri: vscode.Uri.joinPath(extensionUri, "assets", "sato_icon.jpg"),
+        toolbarLogoUri: vscode.Uri.joinPath(extensionUri, "assets", "sato2.png"),
         codiconsCssUri: vscode.Uri.joinPath(extensionUri, "assets", "codicons", "codicon.css"),
         webviewClientUri: vscode.Uri.joinPath(extensionUri, "dist", "webviewClient.js")
     };

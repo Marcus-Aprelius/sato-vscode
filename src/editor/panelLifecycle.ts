@@ -32,10 +32,7 @@ export function configurePanelLifecycle(
 
             void runtime.handleMessage(msg).catch((err) => {
                 console.error("SATO: failed to handle webview message:", err);
-
-                vscode.window.showErrorMessage(
-                    err instanceof Error ? `SATO: operation failed - ${err.message}` : "SATO: operation failed."
-                );
+                vscode.window.showErrorMessage(err instanceof Error ? `SATO: operation failed - ${err.message}` : "SATO: operation failed.");
             });
         }
     );

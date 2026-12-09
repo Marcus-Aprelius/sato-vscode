@@ -19,6 +19,7 @@ import { registerConfigurationLifecycle } from "./editor/configurationLifecycle"
 import { renderEditorState, renderLockedShell } from "./editor/renderEditorState";
 
 import type { Settings } from "./webview";
+import type { UpdateCheckResult } from "./editor/updates";
 import type { VaultAdapterRuntime } from "./vaultAdapters";
 import type { ActiveEditor, FromWebview, VaultDocument } from "./types";
 
@@ -27,11 +28,8 @@ implements vscode.CustomReadonlyEditorProvider<VaultDocument> {
     public static readonly viewType = "sato.kdbxViewer";
     private readonly editors = new Set<ActiveEditor>();
 
-    constructor(
-        private readonly context: vscode.ExtensionContext
-    ) {
-        registerConfigurationLifecycle(
-            context,
+    constructor(private readonly context: vscode.ExtensionContext) {
+        registerConfigurationLifecycle(context,
             {editors: this.editors, readSettings: () => this.readSettings(), scheduleAutoLock: (editor) => this.scheduleAutoLock(editor)}
         );
     }
@@ -58,16 +56,13 @@ implements vscode.CustomReadonlyEditorProvider<VaultDocument> {
     ): Promise<void> {
         const editor: ActiveEditor = {document, panel, unlock: async () => {}, lock: () => {}, reload: async () => {}};
 
-        configureEditorLifecycle(
-            editor,
-            {
-                clearAutoLock: (targetEditor) => {this.clearAutoLock(targetEditor);},
-                openArchiveFile: (targetDocument, targetPanel) => {return this.openArchiveFile(targetDocument, targetPanel);},
-                openCertificateFile: (targetDocument, targetPanel) => {return this.openCertificateFile(targetDocument, targetPanel);},
-                openOnePifFile: (targetDocument, targetPanel) => {return this.openOnePifFile(targetDocument, targetPanel);},
-                renderLockedShell: (targetDocument, targetPanel, openUnlockModal) => {this.renderLockedShell(targetDocument, targetPanel, openUnlockModal);}
-            }
-        );
+        configureEditorLifecycle(editor, {
+            clearAutoLock: (targetEditor) => {this.clearAutoLock(targetEditor);},
+            openArchiveFile: (targetDocument, targetPanel) => {return this.openArchiveFile(targetDocument, targetPanel);},
+            openCertificateFile: (targetDocument, targetPanel) => {return this.openCertificateFile(targetDocument, targetPanel);},
+            openOnePifFile: (targetDocument, targetPanel) => {return this.openOnePifFile(targetDocument, targetPanel);},
+            renderLockedShell: (targetDocument, targetPanel, openUnlockModal) => {this.renderLockedShell(targetDocument, targetPanel, openUnlockModal);}
+        });
 
         this.editors.add(editor);
 
@@ -77,10 +72,9 @@ implements vscode.CustomReadonlyEditorProvider<VaultDocument> {
                 scheduleAutoLock: (targetEditor) => {this.scheduleAutoLock(targetEditor);},
                 clearAutoLock: (targetEditor) => {this.clearAutoLock(targetEditor);},
                 handleMessage: (msg) => {
-                    return this.handleMessage(
-                        document, panel, msg, editor.reload, editor.lock,
-                        filePath => this.openSupportedFile(document, panel, filePath),
-                        () => this.scheduleAutoLock(editor)
+                    return this.handleMessage(document, panel, msg, editor.reload, editor.lock,
+                        filePath => this.openSupportedFile(document, panel, filePath), () =>
+                        this.scheduleAutoLock(editor)
                     );
                 },
                 removeEditor: (targetEditor) => {this.editors.delete(targetEditor);
@@ -130,7 +124,8 @@ implements vscode.CustomReadonlyEditorProvider<VaultDocument> {
         const changeSubscription = watcher.onDidChange(scheduleRefresh);
         const deleteSubscription = watcher.onDidDelete(scheduleRefresh);
 
-        editor.panel.onDidDispose(() => {disposed = true;
+        editor.panel.onDidDispose(() => {
+            disposed = true;
 
             if (refreshTimer) {
                 clearTimeout(refreshTimer);
@@ -205,7 +200,7 @@ implements vscode.CustomReadonlyEditorProvider<VaultDocument> {
         this.renderState(document, panel, false);
 
         if (document.archive?.inspection.encrypted && !document.archive.password) {
-            setTimeout(() => {void panel.webview.postMessage({type: "openArchiveUnlock"});}, 100);
+            setTimeout(() => { void panel.webview.postMessage({type: "openArchiveUnlock"}); }, 100);
         }
     }
 
@@ -225,7 +220,7 @@ implements vscode.CustomReadonlyEditorProvider<VaultDocument> {
             return;
         }
 
-        setTimeout(() => {panel.webview.postMessage({type: "openArchiveUnlock"});}, 100);
+        setTimeout(() => { panel.webview.postMessage({type: "openArchiveUnlock"}); }, 100);
     }
 
     private async openOnePifFile(
@@ -270,8 +265,8 @@ implements vscode.CustomReadonlyEditorProvider<VaultDocument> {
         scheduleAutoLockCallback();
     }
 
-    private async checkForUpdates(): Promise<void> {
-        await checkForUpdates(APP_VERSION);
+    private async checkForUpdates(): Promise<UpdateCheckResult> {
+        return checkForUpdates(APP_VERSION);
     }
 
     private async openExternalUrl(rawUrl: string): Promise<void> {

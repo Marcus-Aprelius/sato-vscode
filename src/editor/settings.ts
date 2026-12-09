@@ -5,12 +5,14 @@ import type {
     AppTheme,
     Base64DefaultFormat,
     Base64DefaultOperation,
+    DefaultUuidType,
     FileCategoryFilter,
     YamlJsonDefaultOperation,
     YamlJsonIndentation
 } from "../webview/render/types";
 
-const FILE_CATEGORY_FILTERS: ReadonlyArray<FileCategoryFilter> = ["vaults", "archives", "ssh", "crypto" ];
+const FILE_CATEGORY_FILTERS: ReadonlyArray<FileCategoryFilter> = [ "vaults", "archives", "ssh", "crypto" ];
+const DEFAULT_UUID_TYPES: ReadonlyArray<DefaultUuidType> = [ "nil", "max", "v1", "v3", "v4", "v5", "v6", "v7", "v8" ];
 
 export function readSettings(): Settings {
     const cfg = vscode.workspace.getConfiguration("sato");
@@ -19,6 +21,7 @@ export function readSettings(): Settings {
         autoLockTimeout: cfg.get<number>("autoLockTimeout", 0),
         clipboardClearTimeout: cfg.get<number>("clipboardClearTimeout", 0),
         passwordGeneratorLength: cfg.get<number>("passwordGeneratorLength", 20),
+        defaultUuidType: readDefaultUuidType(cfg),
         confirmBeforeDelete: cfg.get<boolean>("confirmBeforeDelete", true),
         showPasswordsByDefault: cfg.get<boolean>("showPasswordsByDefault", false),
         showEmptyValuesByDefault: cfg.get<boolean>("showEmptyValuesByDefault", true),
@@ -41,6 +44,7 @@ export async function updateSettings(
     await cfg.update("autoLockTimeout", settings.autoLockTimeout, vscode.ConfigurationTarget.Global);
     await cfg.update("clipboardClearTimeout", settings.clipboardClearTimeout, vscode.ConfigurationTarget.Global);
     await cfg.update("passwordGeneratorLength", settings.passwordGeneratorLength, vscode.ConfigurationTarget.Global);
+    await cfg.update("defaultUuidType", settings.defaultUuidType, vscode.ConfigurationTarget.Global);
     await cfg.update("confirmBeforeDelete", settings.confirmBeforeDelete, vscode.ConfigurationTarget.Global);
     await cfg.update("showPasswordsByDefault", settings.showPasswordsByDefault, vscode.ConfigurationTarget.Global);
     await cfg.update("showEmptyValuesByDefault", settings.showEmptyValuesByDefault, vscode.ConfigurationTarget.Global);
@@ -64,6 +68,13 @@ function readFileCategoryFilters(
     }
 
     return normalizeFileCategoryFilters(configured);
+}
+
+function readDefaultUuidType(
+    cfg: vscode.WorkspaceConfiguration
+): DefaultUuidType {
+    const configured = cfg.get<unknown>("defaultUuidType", "v4");
+    return DEFAULT_UUID_TYPES.includes(configured as DefaultUuidType) ? configured as DefaultUuidType : "v4";
 }
 
 function normalizeFileCategoryFilters(
@@ -113,9 +124,15 @@ function readBase64DefaultFormat(
     const value = cfg.get<string>("base64DefaultFormat", "base64url");
 
     switch (value) {
+        case "base64url":
         case "base64":
+        case "base64-mime":
         case "base32":
         case "base32hex":
+        case "base32-crockford":
+        case "base58-bitcoin":
+        case "ascii85":
+        case "z85":
         case "hex":
             return value;
 

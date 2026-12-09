@@ -1,7 +1,9 @@
 import { showMenu } from "./menu";
 import { vscode } from "../globals";
+import { renderDetails } from "../details";
 import { byId, closestElement } from "../dom";
 import { openEntryModal, openModal } from "../modals";
+import { hasEncryptedArchiveEntries } from "../archiveEncryption";
 import { app, isCryptoFileView, isReadOnlyVault } from "../state";
 import { archiveExtractionFolderName } from "../../../shared/archiveFileName";
 
@@ -17,7 +19,8 @@ export function setupGroupsPaneContextMenu(): void {
 
     pane.addEventListener(
         "contextmenu",
-        (event) => {const mouseEvent = event as MouseEvent;
+        (event) => {
+            const mouseEvent = event as MouseEvent;
 
             if (app.vaultLocked || isReadOnlyVault()) {
                 return;
@@ -48,7 +51,7 @@ export function openGroupMenu(
 
     if (app.state.vaultFormat === "archive") {
         const isArchiveRoot = groupId === "archive-root";
-        const archiveEncrypted = hasEncryptedArchiveEntries();
+        const archiveEncrypted = hasEncryptedArchiveEntries(app.state.tree);
         const selectedArchive = app.state.archives?.find(archive => archive.filePath === app.state.selectedArchivePath);
         const archiveEditable = selectedArchive?.editable === true && selectedArchive.backup !== true;
         const passwordEditable = selectedArchive?.passwordEditable === true && selectedArchive.backup !== true;
@@ -61,34 +64,33 @@ export function openGroupMenu(
             if (vsixPackage) {
                 items.push(
                     {
-                        label: "Install VSIX Package",
-                        title: "Validate and install this VSIX package into the current VS Code environment",
-                        action: () => { vscode.postMessage({type: "installVsixPackage"}); }
-                    },
-                    {
                         label: "Validate VSIX Package",
                         title: "Validate the VSIX package structure without installing it",
                         action: () => { vscode.postMessage({type: "validateVsixPackage"}); }
                     },
-                    {sep: true}
+                    {
+                        label: "Install VSIX Package",
+                        title: "Validate and install this VSIX package into the current environment",
+                        action: () => { vscode.postMessage({type: "installVsixPackage"}); }
+                    },
+                    {
+                        label: "Install VSIX Package and Reload Window",
+                        title: "Validate, install this VSIX package into the current environment and reload window",
+                        action: () => { vscode.postMessage({type: "installVsixPackageAndReload"}); }
+                    },
+                    { sep: true }
                 );
             }
 
             items.push(
-                {
-                    label: "Extract all to...",
-                    action: () => { vscode.postMessage({type: "extractArchiveAll"});}
-                },
-                {
-                    label: `Extract all to "${folderName}"`,
-                    action: () => { vscode.postMessage({type: "extractArchiveToFolder"}); }
-                }
+                { label: "Extract all to...", action: () => { vscode.postMessage({type: "extractArchiveAll"}); }},
+                { label: `Extract all to "${folderName}"`, action: () => { vscode.postMessage({type: "extractArchiveToFolder"}); }}
             );
 
             if (passwordEditable) {
                 if (archiveEncrypted) {
                     items.push(
-                        {sep: true},
+                        { sep: true },
                         {
                             label: "Change Password...",
                             title: app.archiveUnlocked ? "Change the archive password" : "Unlock the archive before changing its password",
@@ -117,7 +119,7 @@ export function openGroupMenu(
 
                 } else {
                     items.push(
-                        {sep: true},
+                        { sep: true },
                         {
                             label: "Set Password...",
                             title: "Protect the archive with a password",
@@ -128,7 +130,14 @@ export function openGroupMenu(
             }
 
             items.push(
-                {sep: true},
+                { sep: true },
+                {
+                    label: "CLI Commands",
+                    action: () => {
+                        app.detailsTab = "cli";
+                        renderDetails();
+                    }
+                },
                 {
                     label: "Properties",
                     action: () => {
@@ -145,32 +154,17 @@ export function openGroupMenu(
         }
 
         const items: MenuItem[] = [
-            {
-                label: "Extract Folder to...",
-                action: () => { vscode.postMessage({type: "extractArchiveFolder", groupId});}
-            },
-            {
-                label: "Extract all to...",
-                action: () => { vscode.postMessage({type: "extractArchiveAll"}); }
-            }
+            { label: "Extract Folder to...", action: () => { vscode.postMessage({type: "extractArchiveFolder", groupId});} },
+            { label: "Extract all to...", action: () => { vscode.postMessage({type: "extractArchiveAll"}); }}
         ];
 
         if (archiveEditable) {
             items.push(
-                {sep: true},
-                {
-                    label: "Create Folder...",
-                    action: () => { vscode.postMessage({type: "createArchiveFolder", groupId}); }
-                },
-                {
-                    label: "Delete Folder...",
-                    action: () => { vscode.postMessage({type: "deleteArchiveFolder", groupId}); }
-                },
-                {sep: true},
-                {
-                    label: "Add File...",
-                    action: () => { vscode.postMessage({type: "addArchiveFile", groupId}); }
-                }
+                { sep: true },
+                { label: "Create Folder...", action: () => { vscode.postMessage({type: "createArchiveFolder", groupId}); }},
+                { label: "Delete Folder...", action: () => { vscode.postMessage({type: "deleteArchiveFolder", groupId}); }},
+                { sep: true },
+                { label: "Add File...", action: () => { vscode.postMessage({type: "addArchiveFile", groupId}); }}
             );
         }
 
@@ -183,44 +177,10 @@ export function openGroupMenu(
     }
 
     showMenu(x, y, [
-        {
-            label: "New Entry",
-            action: () => { openEntryModal(null, groupId); }
-        },
-        {
-            label: "New Folder",
-            action: () => { vscode.postMessage({type: "createGroup", parentId: groupId}); }
-        },
-        {sep: true},
-        {
-            label: "Rename",
-            action: () => { vscode.postMessage({type: "renameGroup", groupId}); }
-        },
-        {
-            label: "Delete",
-            action: () => { vscode.postMessage({type: "deleteGroup", groupId}); }
-        }
+        { label: "New Entry", action: () => { openEntryModal(null, groupId); }},
+        { label: "New Folder", action: () => { vscode.postMessage({type: "createGroup", parentId: groupId}); }},
+        { sep: true },
+        { label: "Rename", action: () => { vscode.postMessage({type: "renameGroup", groupId}); }},
+        { label: "Delete", action: () => { vscode.postMessage({type: "deleteGroup", groupId}); }}
     ]);
-}
-
-function hasEncryptedArchiveEntries(): boolean {
-    const walk = (
-        group: GroupView
-    ): boolean => {
-        for (const entry of group.entries) {
-            if (entry.values?.Encrypted === "Yes") {
-                return true;
-            }
-        }
-
-        for (const child of group.groups) {
-            if (walk(child)) {
-                return true;
-            }
-        }
-
-        return false;
-    };
-
-    return walk(app.state.tree);
 }

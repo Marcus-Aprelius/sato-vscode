@@ -17,7 +17,7 @@ export const app = {
     entriesWidth: 300,
 
     privateKeyVisible: false,
-    detailsTab: "info" as | "info" | "details" | "preview" | "privateKey",
+    detailsTab: "info" as | "info" | "details" | "preview" | "privateKey" | "cli",
 
     showEmptyValues: initialState.settings.showEmptyValuesByDefault,
     showVaultEmptyValues: initialState.settings.showEmptyValuesByDefault,
@@ -71,9 +71,10 @@ export function resetCryptoUiState(): void {
     app.privateKeyVisible = false;
 
     if (app.state.vaultFormat === "archive") {
-        if (app.detailsTab !== "info" && app.detailsTab !== "preview") {
+        if (app.detailsTab !== "info" && app.detailsTab !== "preview" && app.detailsTab !== "cli") {
             app.detailsTab = "info";
         }
+
     } else {
         app.detailsTab = "info";
     }

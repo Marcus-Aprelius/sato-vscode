@@ -12,6 +12,7 @@ import { handleImportedVaultMessage } from "../vaultAdapters/importedVaultAdapte
 import type { Settings } from "../webview";
 import type { FromWebview, VaultDocument } from "../types";
 import type { VaultAdapterRuntime } from "../vaultAdapters";
+import type { UpdateCheckResult } from "./updates";
 
 export interface EditorMessageRuntime {
     viewType: string;
@@ -22,7 +23,7 @@ export interface EditorMessageRuntime {
     scheduleAutoLock: () => void;
     readSettings: () => Settings;
     updateSettings: (settings: Settings) => Promise<void>;
-    checkForUpdates: () => Promise<void>;
+    checkForUpdates: () => Promise<UpdateCheckResult>;
     openExternalUrl: (url: string) => Promise<void>;
     unlockWithPassword: (password: string) => Promise<void>;
 
@@ -72,14 +73,16 @@ export async function handleEditorMessage(
 
     if (msg.type === "updateSettings") {
         await runtime.updateSettings(msg.settings);
-
         vscode.window.setStatusBarMessage("SATO: settings saved", 2000);
+
         return;
     }
 
 
     if (msg.type === "checkUpdate") {
-        await runtime.checkForUpdates();
+        const result = await runtime.checkForUpdates();
+        await panel.webview.postMessage({type: "updateCheckResult", ...result});
+
         return;
     }
 
@@ -90,6 +93,11 @@ export async function handleEditorMessage(
 
     if (msg.type === "saveQrCode") {
         await saveQrCode(msg.pngBase64);
+        return;
+    }
+
+    if (msg.type === "saveUuidTextFile") {
+        await saveUuidTextFile(msg.content);
         return;
     }
 
@@ -244,9 +252,7 @@ function yamlJsonOutputUri(
     outputFormat: "yaml" | "json"
 ): vscode.Uri {
     if (!sourceFilePath.trim()) {
-        return vscode.Uri.file(
-            path.resolve(`converted.${outputFormat}`)
-        );
+        return vscode.Uri.file(path.resolve(`converted.${outputFormat}`));
     }
 
     const parsed = path.parse(sourceFilePath);
@@ -287,6 +293,34 @@ async function saveYamlJsonFile(
     }
 }
 
+async function saveUuidTextFile(
+    content: string
+): Promise<void> {
+    if (!content.trim()) {
+        vscode.window.showWarningMessage("SATO: there are no generated UUIDs to save.");
+        return;
+    }
+
+    const target = await vscode.window.showSaveDialog({
+        title: "SATO - Save UUIDs",
+        defaultUri: vscode.Uri.file("uuids.txt"),
+        filters: {"Text files": ["txt"]},
+        saveLabel: "Save"
+    });
+
+    if (!target) {
+        return;
+    }
+
+    try {
+        await vscode.workspace.fs.writeFile(target, Buffer.from(content, "utf8"));
+        vscode.window.showInformationMessage("SATO: UUIDs saved successfully.");
+
+    } catch (error) {
+        vscode.window.showErrorMessage("SATO: failed to save UUIDs - " + describeMessageError(error));
+    }
+}
+
 function describeMessageError(
     error: unknown
 ): string {
@@ -310,6 +344,7 @@ async function saveQrCode(
     try {
         const normalizedBase64 = pngBase64.replace(/^data:image\/png;base64,/, "");
         const bytes = Buffer.from(normalizedBase64, "base64");
+
         await vscode.workspace.fs.writeFile(target, bytes);
         vscode.window.showInformationMessage("SATO: QR code saved.");
 

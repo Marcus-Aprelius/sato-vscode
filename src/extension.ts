@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import * as kdbxweb from "kdbxweb";
+
 import { argon2d, argon2id } from "hash-wasm";
 import { SUPPORTED_VAULT_FILTERS } from "./constants";
 import { KdbxEditorProvider } from "./KdbxEditorProvider";
@@ -22,11 +23,9 @@ kdbxweb.CryptoEngine.setArgon2Impl(async (password, salt, memory, iterations, le
 export function activate(context: vscode.ExtensionContext): void {
     const provider = new KdbxEditorProvider(context);
 
-    context.subscriptions.push(
-        vscode.window.registerCustomEditorProvider(KdbxEditorProvider.viewType, provider,
-            {webviewOptions: { retainContextWhenHidden: true }, supportsMultipleEditorsPerDocument: false}
-        )
-    );
+    context.subscriptions.push(vscode.window.registerCustomEditorProvider(KdbxEditorProvider.viewType, provider,
+        {webviewOptions: { retainContextWhenHidden: true }, supportsMultipleEditorsPerDocument: false}
+    ));
 
     context.subscriptions.push(
         vscode.commands.registerCommand("sato.openKdbx", async (uri?: vscode.Uri) => {

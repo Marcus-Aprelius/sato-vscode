@@ -25,7 +25,7 @@ export function openFileMenu(
             title: "Reopen current file with the default VS Code editor",
             action: () => { vscode.postMessage({type: "openWithDefaultEditor"}); }
         },
-        {sep: true},
+        { sep: true },
         {
             label: "Find in Directory",
             title: crypto ? "Detect supported files in directory" : "Available only in file mode",
@@ -43,7 +43,7 @@ export function openFileMenu(
             title: readOnly ? "Reload read-only file from disk" : "Reload current file from disk",
             action: () => { vscode.postMessage({type: "reload"}); }
         },
-        {sep: true}
+         {sep: true }
     ];
 
     if (vcard) {
@@ -58,7 +58,7 @@ export function openFileMenu(
                     vscode.postMessage({type: "showDecodedVcardInfo"});
                 }
             },
-            {sep: true},
+            { sep: true },
             {
                 label: "Convert to...",
                 title: "Convert contacts to Text, YAML, JSON, vCard 3.0, or vCard 4.0",
@@ -70,7 +70,7 @@ export function openFileMenu(
                     vscode.postMessage({ type: "prepareCryptoConversion", entryId: app.selectedEntryId, initialTab: "convert" });
                 }
             },
-            {sep: true}
+            { sep: true }
         );
     }
 

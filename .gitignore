@@ -7,12 +7,6 @@ files/*
 tools/
 tools/*
 
-todo/
-todo/*
-
-tests/
-tests/*
-
 *.kdbx
 *.psafe3
 *.ibak

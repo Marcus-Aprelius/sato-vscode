@@ -1,11 +1,11 @@
 import { vscode } from "./globals";
-import type { MenuItem } from "./types";
 import { renderDetails } from "./details";
 import { byId, closestElement } from "./dom";
 import { openEntryMenu, openGroupMenu, showMenu } from "./contextMenu";
 import { app, entryIndex, groupIndex, resetCryptoUiState, isCryptoFileView } from "./state";
 import { archiveExtractionFolderName } from "../../shared/archiveFileName";
 
+import type { MenuItem } from "./types";
 import type { EntryView, GroupView } from "../../vault";
 
 const expandedArchiveGroups = new Set<string>();
@@ -51,16 +51,21 @@ export function renderEntries(): void {
             if (vsixPackage) {
                 items.push(
                     {
-                        label: "Install VSIX Package",
-                        title: "Validate and install this VSIX package into the current VS Code environment",
-                        action: () => { vscode.postMessage({type: "installVsixPackage"}); }
-                    },
-                    {
                         label: "Validate VSIX Package",
                         title: "Validate the VSIX package structure without installing it",
                         action: () => { vscode.postMessage({type: "validateVsixPackage"}); }
                     },
-                    {sep: true}
+                    {
+                        label: "Install VSIX Package",
+                        title: "Validate and install this VSIX package into the current environment",
+                        action: () => { vscode.postMessage({type: "installVsixPackage"}); }
+                    },
+                    {
+                        label: "Install VSIX Package and Reload Window",
+                        title: "Validate, install this VSIX package into the current environment and reload window",
+                        action: () => { vscode.postMessage({type: "installVsixPackageAndReload"}); }
+                    },
+                    { sep: true }
                 );
             }
 
@@ -102,7 +107,7 @@ export function renderEntries(): void {
                 {sep: true},
                 {
                     label: "Reload from Disk",
-                    action: () => { vscode.postMessage({type: "reload"});}
+                    action: () => { vscode.postMessage({type: "reload"}); }
                 }
             );
 
@@ -157,8 +162,6 @@ export function renderEntries(): void {
 function renderEntryRow(entry: EntryView): HTMLElement {
     const row = document.createElement("div");
     const vcardContact = entry.values?.Type === "vCard Contact";
-
-
     row.className = "entry-row" + (vcardContact ? " vcard-entry-row" : "") + (entry.id === app.selectedEntryId ? " active" : "");
     row.dataset.entryId = entry.id;
 
@@ -197,7 +200,7 @@ function renderEntryRow(entry: EntryView): HTMLElement {
         row.appendChild(badge);
     }
 
-    row.addEventListener("click", () => {selectEntry(entry.id);});
+    row.addEventListener("click", () => { selectEntry(entry.id); });
 
     row.addEventListener("contextmenu", (event) => {
         if (isCryptoFileView()) {

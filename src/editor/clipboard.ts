@@ -10,9 +10,7 @@ export async function copyToClipboard(
     settings: Settings
 ): Promise<void> {
     await vscode.env.clipboard.writeText(value);
-
     lastClipboardCopy = value;
-
     vscode.window.setStatusBarMessage(message, 2500);
 
     if (settings.clipboardClearTimeout <= 0) {
@@ -21,11 +19,7 @@ export async function copyToClipboard(
 
     const expected = value;
 
-    setTimeout(() => {
-        void clearClipboardIfUnchanged(
-            expected
-        );
-    }, settings.clipboardClearTimeout * 1000);
+    setTimeout(() => { void clearClipboardIfUnchanged(expected); }, settings.clipboardClearTimeout * 1000);
 }
 
 async function clearClipboardIfUnchanged(

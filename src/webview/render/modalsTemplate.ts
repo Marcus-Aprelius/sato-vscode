@@ -277,41 +277,113 @@ export function renderModals(
         </div>
     </div>
 
-    <div class="modal" id="gen-modal">
+    <div class="modal generator-modal" id="gen-modal">
         <div class="modal-title modal-title-with-close">
             <div>
-                <img class="toolbar-logo" src="${toolbarLogoSrc}" alt="SATO" title="SATO by Marcus Aprelius"/>Password Generator
+                <img class="toolbar-logo" src="${toolbarLogoSrc}" alt="SATO" title="SATO by Marcus Aprelius"/>Generator
             </div>
+
             <button type="button" class="converter-close-button" id="gen-header-close" title="Close" aria-label="Close">
                 <span class="codicon codicon-close" aria-hidden="true"></span>
             </button>
         </div>
-        <div class="modal-body">
-            <label>Length: <span id="gen-length-val">20</span>
-                <input type="range" id="gen-length" min="4" max="64" value="20" />
+
+        <div class="generator-tabs">
+            <button type="button" class="generator-tab active" id="generator-tab-password">Password</button>
+            <button type="button" class="generator-tab" id="generator-tab-uuid">UUID</button>
+        </div>
+
+        <div class="modal-body generator-tab-content" id="generator-password-content">
+
+            <label>
+                <span>Length: <span id="gen-length-val">20</span></span>
+                <input type="range" id="gen-length" min="4" max="64" value="20"/>
             </label>
-            <label class="checkbox"><input type="checkbox" id="gen-upper" checked> Uppercase (A-Z)</label>
-            <label class="checkbox"><input type="checkbox" id="gen-lower" checked> Lowercase (a-z)</label>
-            <label class="checkbox"><input type="checkbox" id="gen-digits" checked> Numbers (0-9)</label>
-            <label class="checkbox"><input type="checkbox" id="gen-symbols" checked> Special characters</label>
-            <label>Generated password
-                <div class="row">
-                    <input type="text" id="gen-output" readonly />
-                    <button type="button" class="btn" id="gen-regen" title="Regenerate">↻</button>
+
+            <label class="checkbox"><input type="checkbox" id="gen-upper" checked>Uppercase (A-Z)</label>
+            <label class="checkbox"><input type="checkbox" id="gen-lower" checked>Lowercase (a-z)</label>
+            <label class="checkbox"><input type="checkbox" id="gen-digits" checked>Numbers (0-9)</label>
+            <label class="checkbox"><input type="checkbox" id="gen-symbols" checked>Special characters</label>
+
+            <label class="generator-password-result">
+                Generated password
+
+                <div class="generator-password-result-row">
+                    <input type="text" id="gen-output" readonly/>
                 </div>
-                <div class="strength">
+
+                <div class="strength generator-password-strength" id="gen-strength" style="visibility:hidden;">
                     <div class="strength-bar" id="gen-strength-bar"></div>
                     <span id="gen-strength-label"></span>
                 </div>
             </label>
-        </div>
-        <div class="modal-footer password-generator-footer">
-            <div class="password-generator-actions">
-                <button type="button" class="btn" id="gen-show-qr" disabled>Show QR</button>
-                <button type="button" class="btn primary" id="gen-copy">Copy</button>
+
+            <div class="generator-password-buttons" id="password-generator-actions">
+                <button type="button" class="btn primary" id="gen-regen" title="Generate password">Generate</button>
+
+                <div class="generator-password-buttons-right">
+                    <button type="button" class="btn primary" id="gen-copy" title="Copy password" disabled>Copy</button>
+                    <button type="button" class="btn" id="gen-show-qr" disabled>Show QR</button>
+                </div>
             </div>
-            <button type="button" class="btn" id="gen-close">Close</button>
+
         </div>
+
+        <div class="modal-body generator-tab-content" id="generator-uuid-content" style="display:none;">
+            <div class="uuid-main-options-row">
+                <label for="uuid-count">Count</label>
+                <input type="number" id="uuid-count" min="1" max="100" step="1" value="1"/>
+                <label for="uuid-type">Type</label>
+
+                <select id="uuid-type">
+                    <option value="nil">NIL</option>
+                    <option value="max">MAX</option>
+                    <option value="v1">UUID v1</option>
+                    <option value="v3">UUID v3</option>
+                    <option value="v4" selected>UUID v4</option>
+                    <option value="v5">UUID v5</option>
+                    <option value="v6">UUID v6</option>
+                    <option value="v7">UUID v7</option>
+                    <option value="v8">UUID v8</option>
+                </select>
+
+            </div>
+
+            <div class="uuid-namespace-name-row" id="uuid-namespace-name-row" style="display:none;">
+                <label for="uuid-namespace">Namespace</label>
+
+                <select id="uuid-namespace">
+                    <option value="dns">DNS</option>
+                    <option value="url">URL</option>
+                    <option value="oid">OID</option>
+                    <option value="x500">X.500</option>
+                    <option value="custom">Custom UUID</option>
+                </select>
+
+                <label for="uuid-name">Name (max: 255):</label>
+                <input type="text" id="uuid-name" maxlength="255" spellcheck="false" placeholder="example.com"/>
+            </div>
+            
+            <label class="uuid-option-row" id="uuid-custom-namespace-row" style="display:none;">
+                <span>Namespace UUID</span>
+                <input type="text" id="uuid-custom-namespace" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"/>
+            </label>
+
+            <textarea id="uuid-output" class="uuid-output" rows="7" readonly spellcheck="false" aria-label="Generated UUIDs" placeholder="Generated UUIDs will appear here"></textarea>
+            <div class="uuid-generator-buttons" id="uuid-generator-actions">
+                <button type="button" class="btn primary" id="uuid-regenerate">Generate</button>
+
+                <div class="uuid-generator-buttons-right">
+                    <button type="button" class="btn" id="uuid-show-qr" title="Show the generated UUIDs as a QR code" disabled>Show QR</button>
+                    <button type="button" class="btn primary" id="uuid-copy" disabled>Copy</button>
+                    <button type="button" class="btn primary" id="uuid-save-txt" title="Save generated UUIDs to a text file" disabled>Save .txt</button>
+                </div>
+            </div>
+
+            <div class="base64-error" id="uuid-error" style="display:none;"></div>
+        </div>
+
+        <div class="modal-footer password-generator-footer"><button type="button" class="btn" id="gen-close">Close</button></div>
     </div>
 
     <div class="modal settings-modal" id="settings-modal">
@@ -366,6 +438,22 @@ export function renderModals(
                 <span>Password generator length</span>
                 <input type="number" id="s-genlen" min="4" max="128" step="1"/>
             </label>
+
+            <label class="settings-number-row">
+                <span>Default UUID type</span>
+
+                <select id="s-default-uuid-type">
+                    <option value="nil">NIL</option>
+                    <option value="max">MAX</option>
+                    <option value="v1">UUID v1</option>
+                    <option value="v3">UUID v3</option>
+                    <option value="v4" selected>UUID v4</option>
+                    <option value="v5">UUID v5</option>
+                    <option value="v6">UUID v6</option>
+                    <option value="v7">UUID v7</option>
+                    <option value="v8">UUID v8</option>
+                </select>
+            </label>
         </div>
 
         <div class="modal-body settings-tab-content" id="settings-content-converter" style="display:none;">
@@ -384,8 +472,13 @@ export function renderModals(
                 <select id="s-base64-default-format">
                     <option value="base64url">Base64URL</option>
                     <option value="base64">Base64</option>
+                    <option value="base64-mime">Base64 MIME</option>
                     <option value="base32">Base32</option>
-                    <option value="base32hex">Base32Hex</option>
+                    <option value="base32hex">Base32hex</option>
+                    <option value="base32-crockford">Base32 Crockford</option>
+                    <option value="base58-bitcoin">Base58 Bitcoin</option>
+                    <option value="ascii85">Ascii85</option>
+                    <option value="z85">Z85</option>
                     <option value="hex">Hex</option>
                 </select>
             </label>
@@ -434,15 +527,12 @@ export function renderModals(
 
     <div class="modal about-modal" id="about-modal">
         <div class="modal-title modal-title-with-close">
-            <div>
-                <img class="toolbar-logo" src="${toolbarLogoSrc}" alt="SATO" title="SATO by Marcus Aprelius"/>[SATO] Secure Access Task Operator
-            </div>
+            <div><img class="toolbar-logo" src="${toolbarLogoSrc}" alt="SATO" title="SATO by Marcus Aprelius"/>[SATO] Secure Access Task Operator</div>
 
             <button type="button" class="converter-close-button" id="about-header-close" title="Close" aria-label="Close">
                 <span class="codicon codicon-close" aria-hidden="true"></span>
             </button>
         </div>
-
         <div class="modal-body about-combined-content">
             <div class="about-summary">
                 <img class="about-logo about-combined-logo" src="${logoSrc}" alt="SATO logo"/>
@@ -451,21 +541,27 @@ export function renderModals(
                     <div class="about-description">VSCode/VSCodium extension to manage vaults, archives, crypto files.</div>
 
                     <div class="about-version">
-                        <span>
-                            Version: <span id="about-version-value">${escapeHtml(versionLabel)}</span>
-                        </span>
+                    <div class="about-version-value">
+                        <span>Version: <span id="about-version-value">${escapeHtml(versionLabel)}</span></span>
 
-                        <button type="button" class="icon-btn" id="about-version-copy" title="Copy Version" aria-label="Copy Version">
+                        <button type="button" class="icon-btn" id="about-version-copy" title="Copy version" aria-label="Copy version">
                             <span class="codicon codicon-copy" aria-hidden="true"></span>
                         </button>
                     </div>
 
-                    <div class="about-copyright">
-                        © 2026
-                        <a href="https://github.com/Marcus-Aprelius/sato-vscode" target="_blank" rel="noopener noreferrer">Marcus-Aprelius</a>
+                    <div class="about-update-control">
+                        <button type="button" class="btn about-check-updates" id="about-check-updates" title="Check for a new SATO version">
+                            <span class="codicon codicon-cloud-download" aria-hidden="true"></span>
+                            <span>Check for Updates</span>
+                        </button>
+
+                        <div class="about-update-status" id="about-update-status" role="status" aria-live="polite" hidden></div>
                     </div>
                 </div>
+
+                <div class="about-copyright">© 2026 <a href="https://github.com/Marcus-Aprelius/sato-vscode" target="_blank" rel="noopener noreferrer">Marcus-Aprelius</a></div>
             </div>
+        </div>
 
             <div class="about-combined-separator" aria-hidden="true"></div>
             <div class="about-formats-title">Supported Formats</div>
@@ -494,13 +590,11 @@ export function renderModals(
                     <strong>Backups:</strong>
                     <span>${backupFormat} (read-only)</span>
                 </div>
+
             </div>
         </div>
 
-        <div class="modal-footer">
-            <button type="button" class="btn primary" id="about-close">Close</button>
-        </div>
-    </div>
+        <div class="modal-footer"><button type="button" class="btn primary" id="about-close">Close</button></div>
     </div>
 
     <div class="modal converter-modal" id="converter-modal">
@@ -639,8 +733,13 @@ export function renderModals(
                     <select id="base64-format">
                         <option value="base64url" selected>Base64URL</option>
                         <option value="base64">Base64</option>
+                        <option value="base64-mime">Base64 MIME</option>
                         <option value="base32">Base32</option>
                         <option value="base32hex">Base32hex</option>
+                        <option value="base32-crockford">Base32 Crockford</option>
+                        <option value="base58-bitcoin">Base58 Bitcoin</option>
+                        <option value="ascii85">Ascii85</option>
+                        <option value="z85">Z85</option>
                         <option value="hex">Hex</option>
                     </select>
                 </label>

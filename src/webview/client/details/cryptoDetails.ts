@@ -1,27 +1,32 @@
-import type { ClientEntry } from "../types";
-
 import { vscode } from "../globals";
 import { renderDetails } from "./index";
 import { renderStatus } from "../status";
 import { relativeDateTooltip } from "../dateFormat";
+import { openQrCodeGeneratorWithValue } from "../modals";
 import { createButton, createCopyIconButton } from "../dom";
+import { hasArchivePreviewTab } from "./archivePreviewSupport";
+import { getCliCommandSet, getCliCommands } from "./cliCommands";
 import { getPrivateKeyValue, renderPrivateKeyBlock} from "./privateKey";
 import { app, archivePreviewCache, archivePreviewLoading } from "../state";
 import { bitsToBytesTooltip, bytesToKilobytesTooltip } from "../sizeFormat";
 import { DAY_MILLISECONDS, daysUnitLabel, parseDateTimestamp } from "../dateFormat";
 import { countCryptoEmptyValues, emptyValuesButtonText, emptyValuesButtonTitle } from "./emptyValues";
 import { isCryptoContainer, isCryptoContainerUnlocked, isOpenPgpMessage, isVeraCryptContainer } from "../crypto/containerTypes";
-import { hasArchivePreviewTab } from "./archivePreviewSupport";
-import { openQrCodeGeneratorWithValue } from "../modals";
+
+import type { ClientEntry } from "../types";
 
 export function renderCryptoDetails(
     container: HTMLElement,
     entry: ClientEntry
 ): void {
-    const vcardContact =
-        entry.values?.Type === "vCard Contact";
-
+    const vcardContact = entry.values?.Type === "vCard Contact";
+    normalizeCryptoDetailsTab(entry);
     renderCryptoDetailsTabs(container, entry);
+
+    if (app.detailsTab === "cli") {
+        renderCliTab(container, entry);
+        return;
+    }
 
     if (app.detailsTab === "preview") {
         if (vcardContact) {
@@ -122,14 +127,13 @@ function renderCryptoValuesTable(
 
         const tr = document.createElement("tr");
         const tdLabel = document.createElement("td");
-
         tdLabel.className = "label";
         tdLabel.textContent = field;
 
         const tdValue = document.createElement("td");
         const value = document.createElement("div");
-
         value.className = "value";
+
         const span = document.createElement("span");
 
         if (field === "Summary" && entry.hasPrivateKey) {
@@ -145,7 +149,7 @@ function renderCryptoValuesTable(
                 link.className = "details-inline-link";
                 link.textContent = linkText;
                 link.title = "Open the Private Key tab";
-                link.addEventListener("click", () => {openPrivateKeyTab(entry);});
+                link.addEventListener("click", () => { openPrivateKeyTab(entry); });
                 span.appendChild(link);
 
                 if (remainder) {
@@ -173,7 +177,6 @@ function renderCryptoValuesTable(
         }
 
         if (text && isDateField(field)) {const tooltip = relativeDateTooltip(text);
-
             if (tooltip) {
                 span.title = tooltip;
             }
@@ -238,14 +241,20 @@ function createVcardQrButton(
     value: string
 ): HTMLButtonElement {
     const button = document.createElement("button");
+    const title = `Show ${field.toLowerCase()} as QR code`;
 
     button.type = "button";
     button.className = "icon-btn";
-    button.textContent = "QR";
-    button.title = `Show ${field.toLowerCase()} as QR code`;
-    button.setAttribute("aria-label", button.title);
-    button.addEventListener("click", () => {openQrCodeGeneratorWithValue(value);});
+    button.title = title;
+    button.setAttribute("aria-label", title);
 
+    button.innerHTML = `
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M1 1h6v6H1V1zm2 2v2h2V3H3zm6-2h6v6H9V1zm2 2v2h2V3h-2zM1 9h6v6H1V9zm2 2v2h2v-2H3zm6-2h2v2H9V9zm4 0h2v4h-2V9zm-4 4h2v2H9v-2zm4 0h2v2h-2v-2z"/>
+        </svg>
+    `;
+
+    button.addEventListener("click", () => { openQrCodeGeneratorWithValue(value); });
     return button;
 }
 
@@ -266,6 +275,46 @@ function formatDaysFromNow(
     return mode === "left" ? `${days} ${unit} left` : `${days} ${unit} ago`;
 }
 
+function normalizeCryptoDetailsTab(
+    entry: ClientEntry
+): void {
+    if (app.detailsTab === "info") {
+        return;
+    }
+
+    if (app.detailsTab === "cli") {
+        if (getCliCommands(entry).length === 0) {
+            app.detailsTab = "info";
+        }
+
+        return;
+    }
+
+    if (app.detailsTab === "preview") {
+        const previewAvailable = entry.values?.Type === "vCard Contact" || (app.state.vaultFormat === "archive" && hasArchivePreviewTab(entry));
+
+        if (!previewAvailable) {
+            app.detailsTab = "info";
+        }
+
+        return;
+    }
+
+    if (app.detailsTab === "details") {
+        if (!entry.values?.Details) {
+            app.detailsTab = "info";
+        }
+
+        return;
+    }
+
+    if (app.detailsTab === "privateKey") {
+        if (!entry.hasPrivateKey) {
+            app.detailsTab = "info";
+        }
+    }
+}
+
 function renderCryptoDetailsTabs(
     container: HTMLElement,
     entry: ClientEntry
@@ -274,10 +323,22 @@ function renderCryptoDetailsTabs(
     tabs.className = "details-tabs";
 
     const infoTab = createButton(app.detailsTab === "info" ? "details-tab active" : "details-tab", "Info");
-    infoTab.addEventListener("click", () => {app.detailsTab = "info"; renderDetails();});
+    infoTab.addEventListener("click", () => { app.detailsTab = "info"; renderDetails(); });
     tabs.appendChild(infoTab);
 
     if (entry.values?.Type === "vCard Contact") {
+        const previewTab = createButton(app.detailsTab === "preview" ? "details-tab active" : "details-tab", "Preview");
+        previewTab.addEventListener("click", () => { app.detailsTab = "preview"; renderDetails(); });
+        tabs.appendChild(previewTab);
+    }
+
+    if (entry.values?.Details) {
+        const detailsTab = createButton(app.detailsTab === "details" ? "details-tab active" : "details-tab", "Details");
+        detailsTab.addEventListener("click", () => { app.detailsTab = "details"; renderDetails(); });
+        tabs.appendChild(detailsTab);
+    }
+
+    if (app.state.vaultFormat === "archive" && hasArchivePreviewTab(entry)) {
         const previewTab = createButton(app.detailsTab === "preview" ? "details-tab active" : "details-tab", "Preview");
 
         previewTab.addEventListener("click", () => {
@@ -288,25 +349,93 @@ function renderCryptoDetailsTabs(
         tabs.appendChild(previewTab);
     }
 
-    if (entry.values?.Details) {
-        const detailsTab = createButton(app.detailsTab === "details" ? "details-tab active" : "details-tab", "Details");
-        detailsTab.addEventListener("click", () => {app.detailsTab = "details"; renderDetails();});
-        tabs.appendChild(detailsTab);
-    }
-
-    if (app.state.vaultFormat === "archive" && hasArchivePreviewTab(entry)) {
-        const previewTab = createButton(app.detailsTab === "preview" ? "details-tab active" : "details-tab", "Preview");
-        previewTab.addEventListener("click", () => {app.detailsTab = "preview"; renderDetails();});
-        tabs.appendChild(previewTab);
-    }
-    
     if (entry.hasPrivateKey) {
         const privateKeyTab = createButton(app.detailsTab === "privateKey" ? "details-tab active" : "details-tab", "Private Key");
-        privateKeyTab.addEventListener("click", () => {openPrivateKeyTab(entry);});
+        privateKeyTab.addEventListener("click", () => { openPrivateKeyTab(entry); });
         tabs.appendChild(privateKeyTab);
     }
 
+    const cliCommands = getCliCommands(entry);
+    
+    if (cliCommands.length > 0) {
+        const cliTab = createButton(app.detailsTab === "cli" ? "details-tab active" : "details-tab", "CLI");
+        
+        cliTab.addEventListener("click", () => {
+            app.detailsTab = "cli";
+            renderDetails();
+        });
+        
+        tabs.appendChild(cliTab);
+    }
+
     container.appendChild(tabs);
+}
+
+function renderCliTab(
+    container: HTMLElement,
+    entry: ClientEntry
+): void {
+    const commandSet = getCliCommandSet(entry);
+    const content = document.createElement("div");
+    content.className = "cli-commands";
+
+    if (!commandSet) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Equivalent CLI commands is not available for this file type.";
+        content.appendChild(empty);
+        container.appendChild(content);
+
+        return;
+    }
+
+    const changeDirectoryCommand = `cd ${commandSet.workingDirectory}`;
+    appendCliCommand(content, "Change dir:", changeDirectoryCommand);
+
+    for (const command of commandSet.commands) {
+        appendCliCommand(content, `${command.title}:`, command.command);
+    }
+
+    container.appendChild(content);
+}
+
+function appendCliCommand(
+    container: HTMLElement,
+    titleText: string,
+    command: string
+): void {
+    const commandBlock = document.createElement("section");
+    commandBlock.className = "cli-command";
+    commandBlock.style.marginBottom = "12px";
+
+    const title = document.createElement("div");
+    title.className = "cli-command-title";
+    title.textContent = titleText;
+    title.style.marginBottom = "4px";
+
+    const commandRow = document.createElement("div");
+    commandRow.className = "cli-command-row";
+    commandRow.style.display = "flex";
+    commandRow.style.alignItems = "center";
+    commandRow.style.gap = "8px";
+    commandRow.style.width = "100%";
+
+    const commandText = document.createElement("code");
+    commandText.className = "cli-command-text";
+    commandText.textContent = command;
+    commandText.style.flex = "1 1 auto";
+    commandText.style.minWidth = "0";
+    commandText.style.overflowWrap = "anywhere";
+
+    const copyButton = createCopyIconButton("Copy command to clipboard");
+    copyButton.style.flex = "0 0 auto";
+    copyButton.style.marginLeft = "auto";
+    copyButton.addEventListener("click", () => { vscode.postMessage({type: "copyText", text: command}); });
+    commandRow.appendChild(commandText);
+    commandRow.appendChild(copyButton);
+    commandBlock.appendChild(title);
+    commandBlock.appendChild(commandRow);
+    container.appendChild(commandBlock);
 }
 
 function renderPrivateKeyTab(
@@ -319,8 +448,8 @@ function renderPrivateKeyTab(
         const loading = document.createElement("div");
         loading.className = "empty";
         loading.textContent = "Loading private key...";
-
         container.appendChild(loading);
+
         return;
     }
 
@@ -332,7 +461,6 @@ function isEmptyDetailsValue(
     value: string
 ): boolean {
     const normalized = value.trim().toUpperCase();
-
     return (normalized === "" || normalized === "<EMPTY>" || normalized === "<ABSENT>");
 }
 

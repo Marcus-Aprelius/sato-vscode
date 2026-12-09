@@ -160,6 +160,10 @@ export function bindInboundMessages(): void {
             return;
         }
 
+        if (msg.type === "updateCheckResult") {
+            renderUpdateCheckResult(msg);
+            return;
+        }
 
         if (msg.type === "vaultState") {
             clearAllPrivateKeyValues();
@@ -330,6 +334,75 @@ export function bindInboundMessages(): void {
     });
 }
 
+function renderUpdateCheckResult(
+    msg: InboundMessage
+): void {
+    const button = byId<HTMLButtonElement>("about-check-updates");
+    const status = byId<HTMLElement>("about-update-status");
+    const buttonLabel = button.querySelector("span:last-child");
+
+    button.disabled = false;
+
+    if (buttonLabel) {
+        buttonLabel.textContent = "Check for Updates";
+    }
+
+    status.hidden = false;
+    delete status.dataset.updateToken;
+    status.classList.remove("success", "available", "error");
+    status.replaceChildren();
+
+    if (msg.status === "upToDate") {
+        const updateToken = String(Date.now());
+
+        status.dataset.updateToken = updateToken;
+        status.classList.add("success");
+        status.textContent = "This version is the latest.";
+
+        window.setTimeout(() => {
+            if (status.dataset.updateToken !== updateToken) {
+                return;
+            }
+
+            status.hidden = true;
+            status.textContent = "";
+            delete status.dataset.updateToken;
+            status.classList.remove("success", "available", "error");
+            delete status.dataset.updateToken;
+        }, 5000);
+
+        return;
+    }
+
+    if (msg.status === "updateAvailable") {
+        const latestVersion = typeof msg.latestVersion === "string" ? msg.latestVersion : "";
+        const releasesUrl = typeof msg.releasesUrl === "string" ? msg.releasesUrl : "";
+        const message = document.createElement("span");
+
+        message.textContent = latestVersion ? `Update available: ${latestVersion}.` : "A new version is available.";
+        status.appendChild(message);
+
+        if (releasesUrl) {
+            const separator = document.createTextNode(" ");
+            const link = document.createElement("button");
+
+            link.type = "button";
+            link.className = "about-inline-link";
+            link.textContent = "Open Releases";
+            link.addEventListener("click", () => { vscode.postMessage({type: "openUrl", url: releasesUrl}); });
+
+            status.appendChild(separator);
+            status.appendChild(link);
+        }
+
+        status.classList.add("available");
+        return;
+    }
+
+    status.classList.add("error");
+    status.textContent = "Could not check for updates. Check your network connection.";
+}
+
 function renderVaultLockedState(): void {
     clearAllPrivateKeyValues();
 
@@ -484,7 +557,7 @@ function appendInfoRow(
         span.title = bitsToBytesTooltip(value);
     }
 
-    if (key === "File size" || key === "Container size") {
+    if (key === "File size" || key === "Container size" || key === "Compressed size" || key === "Uncompressed size") {
         span.title = bytesToKilobytesTooltip(value);
     }
 

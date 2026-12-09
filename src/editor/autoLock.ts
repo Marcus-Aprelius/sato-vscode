@@ -27,7 +27,6 @@ export function scheduleAutoLock(
     editor.autoLockTimer = setTimeout(() => {
         if (editor.document.db || editor.document.psafe || editor.document.importedVault?.format === "bcup") {
             editor.lock();
-
             vscode.window.setStatusBarMessage("SATO: vault auto-locked", 3000);
         }
     }, timeoutMinutes * 60 * 1000);

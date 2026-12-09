@@ -86,7 +86,7 @@ export async function previewZipEntry(
     if (!supported) {
         return {
             kind: "unsupported",
-            message: "Preview is not available for " + "this file type."
+            message: "Preview is not available for this file type."
         };
     }
 
@@ -96,7 +96,7 @@ export async function previewZipEntry(
         if (bytes.length > ARCHIVE_LIMITS.maxPreviewSize) {
             return {
                 kind: "unsupported",
-                message: "Preview is limited to files " + "smaller than 1 MB."
+                message: "Preview is limited to files smaller than 1 MB."
             };
         }
 
@@ -111,7 +111,7 @@ export async function previewZipEntry(
         if (looksBinary(bytes)) {
             return {
                 kind: "unsupported",
-                message: "Preview is not available for " + "binary files."
+                message: "Preview is not available for binary files."
             };
         }
 
@@ -145,7 +145,6 @@ function readPlainZipEntry(
 
                     if (!zipFile) {
                         reject(new Error("Failed to open the ZIP archive."));
-
                         return;
                     }
 
@@ -191,7 +190,6 @@ function readPlainZipEntry(
 
                                         } catch (error) {
                                             stream.destroy(error instanceof Error ? error : new Error(String(error)));
-
                                             return;
                                         }
 
@@ -199,7 +197,8 @@ function readPlainZipEntry(
                                     });
 
                                     stream.once("error",reject);
-                                    stream.once("end", () => {resolve(Buffer.concat(chunks));});}
+                                    stream.once("end", () => { resolve(Buffer.concat(chunks)); });
+                                }
                             );
                         }
                     );

@@ -1,9 +1,10 @@
 import QRCode from "qrcode";
 import { app } from "../state";
-import { maybeById } from "../dom";
 import { vscode } from "../globals";
 import { closeModal, openModal } from "./modalLifecycle";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
+import { hideMessage, maybeById, setElementVisibility, setElementVisible, showMessage } from "../dom";
+
 
 type CryptoOutputFormat = | "PEM" | "DER" | "RFC4716" | "PKCS8" | "RSA_PKCS1_PEM" | "RSA_PKCS1_DER"
     | "RSA_PKCS8_PEM" | "RSA_PKCS8_DER" | "RSA_SPKI_PEM" | "RSA_SPKI_DER" | "RSA_PUBLIC_PKCS1_PEM"
@@ -63,6 +64,7 @@ export function openCryptoConverter(
     activeConverterTab = requestedFormats.length > 0 ? requestedTab : convertFormats.length > 0 ? "convert" : "extract";
 
     const activeFormats = activeConverterTab === "convert" ? convertFormats : extractFormats;
+    const noActiveFormats = activeFormats.length === 0;
     populateOutputFormats(activeFormats);
 
     const outputFormat = maybeById<HTMLSelectElement>("converter-output-format");
@@ -74,40 +76,16 @@ export function openCryptoConverter(
         outputFilePath.disabled = false;
     }
 
-    if (outputFormat) {
-        outputFormat.disabled = activeFormats.length === 0;
-    }
-
-    if (outputFileName) {
-        outputFileName.disabled = activeFormats.length === 0;
-    }
-
-    const outputPathBrowseButton = maybeById<HTMLButtonElement>("converter-output-file-path-browse");
-    const outputFileNameCopyButton = maybeById<HTMLButtonElement>("converter-output-file-name-copy");
-
-    if (outputPathBrowseButton) {
-        outputPathBrowseButton.disabled = false;
-    }
-
-    if (outputFileNameCopyButton) {
-        outputFileNameCopyButton.disabled = activeFormats.length === 0;
-    }
-
-    const outputSection = maybeById<HTMLElement>("converter-output-section");
-
-    if (outputSection) {
-        outputSection.style.visibility = "visible";
-    }
-
-    const sourceDetails = maybeById<HTMLElement>("converter-source-details");
-
-    if (sourceDetails) {
-        sourceDetails.style.display = "";
-    }
+    setControlDisabled("converter-output-format", noActiveFormats);
+    setControlDisabled("converter-output-file-name", noActiveFormats);
+    setControlDisabled("converter-output-file-path-browse", false);
+    setControlDisabled("converter-output-file-name-copy", noActiveFormats);
+    setElementVisibility("converter-output-section", true);
+    setElementVisible("converter-source-details", true);
 
     updateConverterTabs();
     openModal("converter-modal");
-    setTimeout(() => {outputFileName?.focus(); outputFileName?.select();}, 0);
+    setTimeout(() => { outputFileName?.focus(); outputFileName?.select(); }, 0);
 }
 
 export function bindConverterModalActions(): void {
@@ -115,9 +93,9 @@ export function bindConverterModalActions(): void {
     maybeById("converter-close")?.addEventListener("click", (event) => {event.preventDefault(); event.stopPropagation(); closeCryptoConverter();});
     maybeById("converter-convert")?.addEventListener("click", submitCryptoConversion);
     maybeById("converter-output-format")?.addEventListener("change", updateOutputFileExtension);
-    maybeById("converter-source-browse")?.addEventListener("click", () => {vscode.postMessage({type: "selectCryptoConversionSource"});});
-    maybeById("converter-tab-convert")?.addEventListener("click", () => {setConverterTab("convert");});
-    maybeById("converter-tab-extract")?.addEventListener("click", () => {setConverterTab("extract");});
+    maybeById("converter-source-browse")?.addEventListener("click", () => { vscode.postMessage({type: "selectCryptoConversionSource"}); });
+    maybeById("converter-tab-convert")?.addEventListener("click", () => { setConverterTab("convert"); });
+    maybeById("converter-tab-extract")?.addEventListener("click", () => { setConverterTab("extract"); });
 
     maybeById("converter-output-file-path-browse")?.addEventListener("click", () => {
         if (!conversionData) {
@@ -133,7 +111,7 @@ export function bindConverterModalActions(): void {
     });
 
     maybeById("converter-output-file-name-copy")?.addEventListener("click", () => {
-        const fileName =maybeById<HTMLInputElement>("converter-output-file-name")?.value.trim();
+        const fileName = maybeById<HTMLInputElement>("converter-output-file-name")?.value.trim();
 
         if (!fileName) {
             return;
@@ -160,25 +138,28 @@ export function bindConverterModalActions(): void {
         });
     });
 
-    maybeById("converter-tab-base64")?.addEventListener("click", () => {setConverterTab("base64");});
-    maybeById("converter-tab-qr")?.addEventListener("click", () => {setConverterTab("qr");});
-    maybeById("converter-tab-yaml-json")?.addEventListener("click", () => {setConverterTab("yamlJson");});
+    maybeById("converter-tab-base64")?.addEventListener("click", () => { setConverterTab("base64"); });
+    maybeById("converter-tab-qr")?.addEventListener("click", () => { setConverterTab("qr"); });
+    maybeById("converter-tab-yaml-json")?.addEventListener("click", () => { setConverterTab("yamlJson"); });
 
-    maybeById("yaml-json-input")?.addEventListener("input", () => { updateYamlJsonCharacterCounts();
-
-        if (yamlJsonLiveMode) {
-            processYamlJson();
-        }
-    });
-
-    maybeById("yaml-json-operation")?.addEventListener("change", () => {updateYamlJsonInterface(); clearYamlJsonError();
+    maybeById("yaml-json-input")?.addEventListener("input", () => {
+        updateYamlJsonCharacterCounts();
 
         if (yamlJsonLiveMode) {
             processYamlJson();
         }
     });
 
-    maybeById("yaml-json-live-mode")?.addEventListener("click", () => {yamlJsonLiveMode = !yamlJsonLiveMode; updateYamlJsonLiveModeButton(); updateYamlJsonActionButton();
+    maybeById("yaml-json-operation")?.addEventListener("change", () => {
+        updateYamlJsonInterface(); clearYamlJsonError();
+
+        if (yamlJsonLiveMode) {
+            processYamlJson();
+        }
+    });
+
+    maybeById("yaml-json-live-mode")?.addEventListener("click", () => {
+        yamlJsonLiveMode = !yamlJsonLiveMode; updateYamlJsonLiveModeButton(); updateYamlJsonActionButton();
 
         if (yamlJsonLiveMode) {
             processYamlJson();
@@ -263,7 +244,8 @@ export function bindConverterModalActions(): void {
         }
     });
 
-    maybeById("base64-input")?.addEventListener("input", () => {updateBase64CharacterCounts(); clearBase64Error(); updateBase64ActionButton();
+    maybeById("base64-input")?.addEventListener("input", () => {
+        updateBase64CharacterCounts(); clearBase64Error(); updateBase64ActionButton();
 
         if (base64LiveMode) {
             processBase64Text();
@@ -304,11 +286,12 @@ export function bindConverterModalActions(): void {
     });
 
     maybeById("base64-show-qr")?.addEventListener("click", showBase64OutputQr);
-    maybeById("base64-clear")?.addEventListener("click", () => {clearBase64Fields(); maybeById<HTMLTextAreaElement>("base64-input")?.focus();});
-    maybeById("base64-swap")?.addEventListener("click", () => {swapBase64Fields();});
-    maybeById("qr-input")?.addEventListener("input", () => {void generateQrCode();});
-    maybeById("qr-upload")?.addEventListener("click", () => {vscode.postMessage({type: "openQrTextFile"});});
-    maybeById("qr-paste")?.addEventListener("click", async () => {const input = maybeById<HTMLTextAreaElement>("qr-input");
+    maybeById("base64-clear")?.addEventListener("click", () => { clearBase64Fields(); maybeById<HTMLTextAreaElement>("base64-input")?.focus(); });
+    maybeById("base64-swap")?.addEventListener("click", () => { swapBase64Fields(); });
+    maybeById("qr-input")?.addEventListener("input", () => { void generateQrCode(); });
+    maybeById("qr-upload")?.addEventListener("click", () => { vscode.postMessage({type: "openQrTextFile"}); });
+    maybeById("qr-paste")?.addEventListener("click", async () => {
+        const input = maybeById<HTMLTextAreaElement>("qr-input");
 
         if (!input) {
             return;
@@ -325,9 +308,9 @@ export function bindConverterModalActions(): void {
         }
     });
 
-    maybeById("qr-clear")?.addEventListener("click", () => {clearQrCode(); maybeById<HTMLTextAreaElement>("qr-input")?.focus();});
-    maybeById("qr-copy")?.addEventListener("click", () => {void copyQrCodeImage();});
-    maybeById("qr-save")?.addEventListener("click", () => {void saveQrCodeImage();});
+    maybeById("qr-clear")?.addEventListener("click", () => { clearQrCode(); maybeById<HTMLTextAreaElement>("qr-input")?.focus(); });
+    maybeById("qr-copy")?.addEventListener("click", () => { void copyQrCodeImage(); });
+    maybeById("qr-save")?.addEventListener("click", () => { void saveQrCodeImage(); });
 
     bindYamlJsonSynchronizedScrolling();
 }
@@ -348,22 +331,22 @@ function bindYamlJsonSynchronizedScrolling(): void {
         }
 
         synchronizing = true;
+
         const sourceVerticalRange = source.scrollHeight - source.clientHeight;
         const targetVerticalRange = target.scrollHeight - target.clientHeight;
         const verticalRatio = sourceVerticalRange > 0 ? source.scrollTop / sourceVerticalRange: 0;
-
         target.scrollTop = verticalRatio * Math.max(0, targetVerticalRange);
+
         const sourceHorizontalRange = source.scrollWidth - source.clientWidth;
         const targetHorizontalRange = target.scrollWidth - target.clientWidth;
         const horizontalRatio = sourceHorizontalRange > 0 ? source.scrollLeft / sourceHorizontalRange : 0;
-
         target.scrollLeft = horizontalRatio * Math.max(0, targetHorizontalRange);
 
-        requestAnimationFrame(() => {synchronizing = false;});
+        requestAnimationFrame(() => { synchronizing = false; });
     };
 
-    input.addEventListener("scroll", () => {synchronizeScroll(input, output);});
-    output.addEventListener("scroll", () => {synchronizeScroll(output, input);});
+    input.addEventListener("scroll", () => { synchronizeScroll(input, output); });
+    output.addEventListener("scroll", () => { synchronizeScroll(output, input); });
 }
 
 export function openBase64Converter(): void {
@@ -412,7 +395,7 @@ export function setYamlJsonFileContent(
         updateYamlJsonActionButton();
     }
 
-    setTimeout(() => {input.focus(); input.setSelectionRange(0, 0); input.scrollTop = 0; input.scrollLeft = 0;}, 0);
+    setTimeout(() => { input.focus(); input.setSelectionRange(0, 0); input.scrollTop = 0; input.scrollLeft = 0; }, 0);
 }
 
 export function openQrCodeGeneratorWithValue(
@@ -430,7 +413,7 @@ export function openQrCodeGeneratorWithValue(
 
     input.value = value;
     void generateQrCode();
-    setTimeout(() => {input.focus(); input.select();}, 0);
+    setTimeout(() => { input.focus(); input.select(); }, 0);
 }
 
 export function setQrTextFileContent(
@@ -441,18 +424,8 @@ export function setQrTextFileContent(
 
 export function openEmptyCryptoConverter(): void {
     conversionData = undefined;
-    const sourceDetails = maybeById<HTMLElement>("converter-source-details");
-
-    if (sourceDetails) {
-        sourceDetails.style.display = "none";
-    }
-
-    const outputSection = maybeById<HTMLElement>("converter-output-section");
-
-    if (outputSection) {
-        outputSection.style.visibility = "hidden";
-    }
-
+    setElementVisible("converter-source-details", false);
+    setElementVisibility("converter-output-section", false);
     setText("converter-source-file", "No file selected");
     setText("converter-source-type", "");
     setText("converter-source-format", "");
@@ -467,37 +440,26 @@ export function openEmptyCryptoConverter(): void {
     const outputFormat = maybeById<HTMLSelectElement>("converter-output-format");
     const outputFilePath = maybeById<HTMLInputElement>("converter-output-file-path");
     const outputFileName = maybeById<HTMLInputElement>("converter-output-file-name");
-    const convertButton = maybeById<HTMLButtonElement>("converter-convert");
-    const outputPathBrowseButton = maybeById<HTMLButtonElement>("converter-output-file-path-browse");
-    const outputFileNameCopyButton = maybeById<HTMLButtonElement>("converter-output-file-name-copy");
 
-    if (outputPathBrowseButton) {
-        outputPathBrowseButton.disabled = true;
-    }
-
-    if (outputFileNameCopyButton) {
-        outputFileNameCopyButton.disabled = true;
-    }
+    setControlDisabled("converter-output-file-path-browse", true);
+    setControlDisabled("converter-output-file-name-copy", true);
+    setControlDisabled("converter-convert", true);
 
     if (outputFormat) {
         outputFormat.innerHTML = "";
-        outputFormat.disabled = true;
     }
 
     if (outputFilePath) {
         outputFilePath.value = "";
-        outputFilePath.disabled = true;
     }
 
     if (outputFileName) {
         outputFileName.value = "";
-        outputFileName.disabled = true;
     }
 
-    if (convertButton) {
-        convertButton.disabled = true;
-    }
-
+    setControlDisabled("converter-output-format", true);
+    setControlDisabled("converter-output-file-path", true);
+    setControlDisabled("converter-output-file-name", true);
     openModal("converter-modal");
 }
 
@@ -653,7 +615,7 @@ function setConverterTab(
         updateConverterTabs();
 
         const input = maybeById<HTMLTextAreaElement>("yaml-json-input");
-        setTimeout(() => {input?.focus();}, 0);
+        setTimeout(() => { input?.focus(); }, 0);
 
         return;
     }
@@ -663,7 +625,7 @@ function setConverterTab(
         activeConverterTab = "qr";
         updateConverterTabs();
         const input = maybeById<HTMLTextAreaElement>("qr-input");
-        setTimeout(() => {input?.focus();}, 0);
+        setTimeout(() => { input?.focus(); }, 0);
 
         return;
     }
@@ -687,7 +649,7 @@ function setConverterTab(
         updateConverterTabs();
 
         const input = maybeById<HTMLTextAreaElement>("base64-input");
-        setTimeout(() => {input?.focus();}, 0);
+        setTimeout(() => { input?.focus(); }, 0);
 
         return;
     }
@@ -875,11 +837,26 @@ function encodeText(
         case "base64url":
             return encodeBase64Bytes(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 
+        case "base64-mime":
+            return encodeBase64MimeBytes(bytes);
+
         case "base32":
             return encodeBase32Bytes(bytes, "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567");
 
         case "base32hex":
             return encodeBase32Bytes(bytes, "0123456789ABCDEFGHIJKLMNOPQRSTUV");
+
+        case "base32-crockford":
+            return encodeBase32Bytes(bytes, "0123456789ABCDEFGHJKMNPQRSTVWXYZ").replace(/=+$/g, "");
+
+        case "base58-bitcoin":
+            return encodeBase58BitcoinBytes(bytes);
+
+        case "ascii85":
+            return encodeAscii85Bytes(bytes);
+
+        case "z85":
+            return encodeZ85Bytes(bytes);
 
         case "hex":
             return encodeHexBytes(bytes);
@@ -897,6 +874,7 @@ function decodeEncodedText(
 
     switch (format) {
         case "base64":
+        case "base64-mime":
             bytes = decodeBase64Bytes(value, false);
             break;
 
@@ -910,6 +888,22 @@ function decodeEncodedText(
 
         case "base32hex":
             bytes = decodeBase32Bytes(value, "0123456789ABCDEFGHIJKLMNOPQRSTUV");
+            break;
+
+        case "base32-crockford":
+            bytes = decodeBase32CrockfordBytes(value);
+            break;
+
+        case "base58-bitcoin":
+            bytes = decodeBase58BitcoinBytes(value);
+            break;
+
+        case "ascii85":
+            bytes = decodeAscii85Bytes(value);
+            break;
+
+        case "z85":
+            bytes = decodeZ85Bytes(value);
             break;
 
         case "hex":
@@ -961,7 +955,6 @@ function decodeBase64Bytes(
     }
 
     normalized = normalized.replace(/=+$/g, "");
-
     const remainder = normalized.length % 4;
 
     if (remainder === 1) {
@@ -979,6 +972,13 @@ function decodeBase64Bytes(
     }
 
     return Uint8Array.from(binary, character => character.charCodeAt(0));
+}
+
+function encodeBase64MimeBytes(
+    bytes: Uint8Array
+): string {
+    const encoded = encodeBase64Bytes(bytes);
+    return encoded.match(/.{1,76}/g)?.join("\r\n") || "";
 }
 
 function encodeBase32Bytes(
@@ -1156,7 +1156,7 @@ function showBase64OutputQr(): void {
     qrInput.value = value;
     void generateQrCode();
 
-    setTimeout(() => {qrInput.focus(); qrInput.select();}, 0);
+    setTimeout(() => { qrInput.focus(); qrInput.select(); }, 0);
 }
 
 function updateBase64CharacterCounts(): void {
@@ -1167,18 +1167,14 @@ function updateBase64CharacterCounts(): void {
     const inputLength = input?.value.length || 0;
     const outputLength = output?.value.length || 0;
 
-    const showQrButton = maybeById<HTMLButtonElement>("base64-show-qr");
-
-    if (showQrButton) {
-        showQrButton.disabled = outputLength === 0;
-    }
+    setControlDisabled("base64-show-qr", outputLength === 0);
 
     if (inputCount) {
-        inputCount.textContent = `${inputLength} ${inputLength === 1 ? "character" : "characters"}`;
+        inputCount.textContent = formatCharacterCount(inputLength);
     }
 
     if (outputCount) {
-        outputCount.textContent = `${outputLength} ${outputLength === 1 ? "character" : "characters"}`;
+        outputCount.textContent = formatCharacterCount(outputLength);
     }
 }
 
@@ -1201,43 +1197,15 @@ function updateBase64ActionButton(): void {
 }
 
 function clearBase64Error(): void {
-    const error = maybeById<HTMLElement>("base64-error");
-
-    if (!error) {
-        return;
-    }
-
-    error.textContent = "";
-    error.style.display = "none";
+    hideMessage("base64-error");
 }
 
-function showBase64Error(
-    message: string
-): void {
-    const error = maybeById<HTMLElement>("base64-error");
-
-    if (!error) {
-        return;
-    }
-
-    error.textContent = message;
-    error.style.display = "";
+function showBase64Error(message: string): void {
+    showMessage("base64-error", message);
 }
 
 function updateBase64LiveModeButton(): void {
-    const button = maybeById<HTMLButtonElement>("base64-live-mode");
-
-    if (!button) {
-        return;
-    }
-
-    button.textContent = base64LiveMode ? "Live Mode: ON" : "Live Mode: OFF";
-    button.classList.toggle("primary", base64LiveMode);
-    button.setAttribute("aria-pressed", String(base64LiveMode));
-
-    const description = base64LiveMode ? "Disable automatic Base64 conversion" : "Enable automatic Base64 conversion";
-    button.title = description;
-    button.setAttribute("aria-label", description);
+    updateLiveModeButton("base64-live-mode", base64LiveMode, "Base64");
 }
 
 function yamlJsonOutputIndentation():
@@ -1280,7 +1248,8 @@ function processYamlJson(): void {
 
         } else {
             const parsed = parseYaml(input.value);
-            output.value = JSON.stringify(parsed, null, yamlJsonOutputIndentation()) + "\n";}
+            output.value = JSON.stringify(parsed, null, yamlJsonOutputIndentation()) + "\n";
+        }
 
     } catch (error) {
         output.value = "";
@@ -1367,40 +1336,20 @@ function updateYamlJsonCharacterCounts(): void {
     const outputLength = output?.value.length || 0;
 
     if (inputCount) {
-        inputCount.textContent = `${inputLength} ` + `${inputLength === 1 ? "character" : "characters"}`;
+        inputCount.textContent = formatCharacterCount(inputLength);
     }
 
     if (outputCount) {
-        outputCount.textContent = `${outputLength} ` + `${outputLength === 1 ? "character" : "characters"}`;
+        outputCount.textContent = formatCharacterCount(outputLength);
     }
 
-    const copyButton = maybeById<HTMLButtonElement>("yaml-json-copy");
-
-    if (copyButton) {
-        copyButton.disabled = outputLength === 0;
-    }
-
-    const downloadButton = maybeById<HTMLButtonElement>("yaml-json-download");
-
-    if (downloadButton) {
-        downloadButton.disabled = outputLength === 0;
-    }
+    const outputEmpty = outputLength === 0;
+    setControlDisabled("yaml-json-copy", outputEmpty);
+    setControlDisabled("yaml-json-download", outputEmpty);
 }
 
 function updateYamlJsonLiveModeButton(): void {
-    const button = maybeById<HTMLButtonElement>("yaml-json-live-mode");
-
-    if (!button) {
-        return;
-    }
-
-    button.textContent = yamlJsonLiveMode ? "Live Mode: ON" : "Live Mode: OFF";
-    button.classList.toggle("primary", yamlJsonLiveMode);
-    button.setAttribute("aria-pressed", String(yamlJsonLiveMode));
-
-    const description = yamlJsonLiveMode ? "Disable automatic YAML and JSON conversion" : "Enable automatic YAML and JSON conversion";
-    button.title = description;
-    button.setAttribute("aria-label", description);
+    updateLiveModeButton("yaml-json-live-mode", yamlJsonLiveMode, "YAML and JSON");
 }
 
 function updateYamlJsonActionButton(): void {
@@ -1421,27 +1370,11 @@ function updateYamlJsonActionButton(): void {
 }
 
 function clearYamlJsonError(): void {
-    const error = maybeById<HTMLElement>("yaml-json-error");
-
-    if (!error) {
-        return;
-    }
-
-    error.textContent = "";
-    error.style.display = "none";
+    hideMessage("yaml-json-error");
 }
 
-function showYamlJsonError(
-    message: string
-): void {
-    const error = maybeById<HTMLElement>("yaml-json-error");
-
-    if (!error) {
-        return;
-    }
-
-    error.textContent = message;
-    error.style.display = "";
+function showYamlJsonError(message: string): void {
+    showMessage("yaml-json-error", message);
 }
 
 async function generateQrCode(): Promise<void> {
@@ -1502,7 +1435,6 @@ function clearQrPreview(): void {
 
     if (preview && !preview.querySelector(".empty")) {
         const empty = document.createElement("div");
-
         empty.className = "empty";
         empty.textContent = "Enter text to generate a QR code.";
         preview.appendChild(empty);
@@ -1529,22 +1461,14 @@ function updateQrCharacterCount(): void {
     const length = input?.value.length || 0;
 
     if (count) {
-        count.textContent = `${length} ${length === 1 ? "character" : "characters"}`;
+        count.textContent = formatCharacterCount(length);
     }
 }
 
 function updateQrButtons(): void {
-    const copyButton = maybeById<HTMLButtonElement>("qr-copy");
-    const saveButton = maybeById<HTMLButtonElement>("qr-save");
     const disabled = !qrDataUrl;
-
-    if (copyButton) {
-        copyButton.disabled = disabled;
-    }
-
-    if (saveButton) {
-        saveButton.disabled = disabled;
-    }
+    setControlDisabled("qr-copy", disabled);
+    setControlDisabled("qr-save", disabled);
 }
 
 async function copyQrCodeImage(): Promise<void> {
@@ -1588,25 +1512,394 @@ function saveQrCodeImage(): void {
 }
 
 function clearQrError(): void {
-    const error = maybeById<HTMLElement>("qr-error");
-
-    if (!error) {
-        return;
-    }
-
-    error.textContent = "";
-    error.style.display = "none";
+    hideMessage("qr-error");
 }
 
-function showQrError(
-    message: string
-): void {
-    const error = maybeById<HTMLElement>("qr-error");
+function showQrError(message: string): void {
+    showMessage("qr-error", message);
+}
 
-    if (!error) {
+function decodeBase32CrockfordBytes(
+    value: string
+): Uint8Array {
+    const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+    const normalized = value.replace(/[\s-]+/g, "").toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1");
+
+    if (!normalized) {
+        return new Uint8Array();
+    }
+
+    if (!/^[0-9A-HJKMNP-TV-Z]+$/.test(normalized)) {
+        throw new Error("The input is not valid Base32 Crockford data.");
+    }
+
+    let buffer = 0;
+    let bits = 0;
+    const output: number[] = [];
+
+    for (const character of normalized) {
+        const index = alphabet.indexOf(character);
+
+        if (index < 0) {
+            throw new Error("The input is not valid Base32 Crockford data.");
+        }
+
+        buffer = (buffer << 5) | index;
+        bits += 5;
+
+        if (bits >= 8) {
+            bits -= 8;
+            output.push((buffer >>> bits) & 255);
+            buffer &= (1 << bits) - 1;
+        }
+    }
+
+    if (bits > 0 && buffer !== 0) {
+        throw new Error("The Base32 Crockford trailing bits are invalid.");
+    }
+
+    return new Uint8Array(output);
+}
+
+const BASE58_BITCOIN_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+function encodeBase58BitcoinBytes(
+    bytes: Uint8Array
+): string {
+    if (bytes.length === 0) {
+        return "";
+    }
+
+    let leadingZeroCount = 0;
+
+    while (leadingZeroCount < bytes.length && bytes[leadingZeroCount] === 0) {
+        leadingZeroCount += 1;
+    }
+
+    const digits: number[] = [0];
+
+    for (const byte of bytes) {
+        let carry = byte;
+
+        for (let index = 0; index < digits.length; index += 1) {
+            const value = digits[index] * 256 + carry;
+            digits[index] = value % 58;
+            carry = Math.floor(value / 58);
+        }
+
+        while (carry > 0) {
+            digits.push(carry % 58);
+            carry = Math.floor(carry / 58);
+        }
+    }
+
+    let output = "1".repeat(leadingZeroCount);
+
+    for (let index = digits.length - 1; index >= 0; index -= 1) {
+        if (index === digits.length - 1 && digits[index] === 0 && leadingZeroCount === bytes.length) {
+            continue;
+        }
+
+        output += BASE58_BITCOIN_ALPHABET[digits[index]];
+    }
+
+    return output;
+}
+
+function decodeBase58BitcoinBytes(
+    value: string
+): Uint8Array {
+    const normalized = value.trim();
+
+    if (!normalized) {
+        return new Uint8Array();
+    }
+
+    let leadingZeroCount = 0;
+
+    while (leadingZeroCount < normalized.length && normalized[leadingZeroCount] === "1") {
+        leadingZeroCount += 1;
+    }
+
+    const bytes: number[] = [0];
+
+    for (const character of normalized) {
+        const digit = BASE58_BITCOIN_ALPHABET.indexOf(character);
+
+        if (digit < 0) {
+            throw new Error(`The input contains an invalid Base58 Bitcoin character: "${character}".`);
+        }
+
+        let carry = digit;
+
+        for (let index = 0; index < bytes.length; index += 1) {
+            const current = bytes[index] * 58 + carry;
+            bytes[index] = current & 255;
+            carry = current >>> 8;
+        }
+
+        while (carry > 0) {
+            bytes.push(carry & 255);
+            carry >>>= 8;
+        }
+    }
+
+    while (bytes.length > 1 && bytes[bytes.length - 1] === 0) {
+        bytes.pop();
+    }
+
+    const output = new Uint8Array(leadingZeroCount + bytes.length);
+
+    for (let index = 0; index < leadingZeroCount; index += 1) {
+        output[index] = 0;
+    }
+
+    for (let index = 0; index < bytes.length; index += 1) {
+        output[output.length - 1 - index] = bytes[index];
+    }
+
+    return output;
+}
+
+function encodeAscii85Bytes(
+    bytes: Uint8Array
+): string {
+    if (bytes.length === 0) {
+        return "";
+    }
+
+    let output = "";
+
+    for (let offset = 0; offset < bytes.length; offset += 4) {
+        const remaining = Math.min(4, bytes.length - offset);
+        let value = 0;
+
+        for (let index = 0; index < 4; index += 1) {
+            value = value * 256 +
+                (index < remaining ? bytes[offset + index] : 0);
+        }
+
+        if (remaining === 4 && value === 0) {
+            output += "z";
+            continue;
+        }
+
+        const encoded = new Array<string>(5);
+
+        for (let index = 4; index >= 0; index -= 1) {
+            encoded[index] = String.fromCharCode((value % 85) + 33);
+            value = Math.floor(value / 85);
+        }
+
+        output += encoded.slice(0, remaining + 1).join("");
+    }
+
+    return output;
+}
+
+function decodeAscii85Bytes(
+    value: string
+): Uint8Array {
+    let normalized = value.trim();
+
+    const hasAdobeStart = normalized.startsWith("<~");
+    const hasAdobeEnd = normalized.endsWith("~>");
+
+    if (hasAdobeStart !== hasAdobeEnd) {
+        throw new Error("The Ascii85 Adobe delimiters are incomplete.");
+    }
+
+    if (hasAdobeStart) {
+        normalized = normalized.slice(2, -2);
+    }
+
+    normalized = normalized.replace(/\s+/g, "");
+
+    if (!normalized) {
+        return new Uint8Array();
+    }
+
+    const output: number[] = [];
+
+    let group: number[] = [];
+
+    const flushGroup = (
+        finalGroup: boolean
+    ): void => {
+        if (group.length === 0) {
+            return;
+        }
+
+        if (!finalGroup && group.length !== 5) {
+            throw new Error("The Ascii85 group length is invalid.");
+        }
+
+        if (finalGroup && group.length === 1) {
+            throw new Error("The Ascii85 final group is invalid.");
+        }
+
+        const originalLength = group.length;
+
+        while (group.length < 5) {
+            group.push(84);
+        }
+
+        let decodedValue = 0;
+
+        for (const digit of group) {
+            decodedValue = decodedValue * 85 + digit;
+        }
+
+        if (decodedValue > 0xffffffff) {
+            throw new Error("The Ascii85 group is out of range.");
+        }
+
+        const block = [
+            Math.floor(decodedValue / 0x1000000) & 255,
+            Math.floor(decodedValue / 0x10000) & 255,
+            Math.floor(decodedValue / 0x100) & 255,
+            decodedValue & 255
+        ];
+
+        const outputLength = finalGroup ? originalLength - 1 : 4;
+        output.push(...block.slice(0, outputLength));
+        group = [];
+    };
+
+    for (const character of normalized) {
+        if (character === "z") {
+            if (group.length !== 0) {
+                throw new Error('The Ascii85 "z" abbreviation must appear between groups.');
+            }
+
+            output.push(0, 0, 0, 0);
+            continue;
+        }
+
+        const code = character.charCodeAt(0);
+
+        if (code < 33 || code > 117) {
+            throw new Error(`The input contains an invalid Ascii85 character: "${character}".`);
+        }
+
+        group.push(code - 33);
+
+        if (group.length === 5) {
+            flushGroup(false);
+        }
+    }
+
+    flushGroup(true);
+    return new Uint8Array(output);
+}
+
+const Z85_ALPHABET =
+    "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#";
+
+function encodeZ85Bytes(
+    bytes: Uint8Array
+): string {
+    if (bytes.length === 0) {
+        return "";
+    }
+
+    if (bytes.length % 4 !== 0) {
+        throw new Error("Z85 encoding requires the input byte length to be divisible by 4.");
+    }
+
+    let output = "";
+
+    for (let offset = 0; offset < bytes.length; offset += 4) {
+        let value = bytes[offset] * 0x1000000 + bytes[offset + 1] * 0x10000 + bytes[offset + 2] * 0x100 + bytes[offset + 3];
+
+        const block = new Array<string>(5);
+
+        for (let index = 4; index >= 0; index -= 1) {
+            block[index] = Z85_ALPHABET[value % 85];
+            value = Math.floor(value / 85);
+        }
+
+        output += block.join("");
+    }
+
+    return output;
+}
+
+function decodeZ85Bytes(
+    value: string
+): Uint8Array {
+    const normalized = value.replace(/\s+/g, "");
+
+    if (!normalized) {
+        return new Uint8Array();
+    }
+
+    if (normalized.length % 5 !== 0) {
+        throw new Error("Z85 decoding requires the input length to be divisible by 5.");
+    }
+
+    const output = new Uint8Array(normalized.length / 5 * 4);
+    let outputOffset = 0;
+
+    for (let offset = 0; offset < normalized.length; offset += 5) {
+        let decodedValue = 0;
+
+        for (let index = 0; index < 5; index += 1) {
+            const character = normalized[offset + index];
+            const digit = Z85_ALPHABET.indexOf(character);
+
+            if (digit < 0) {
+                throw new Error(`The input contains an invalid Z85 character: "${character}".`);
+            }
+
+            decodedValue = decodedValue * 85 + digit;
+        }
+
+        if (decodedValue > 0xffffffff) {
+            throw new Error("The Z85 group is out of range.");
+        }
+
+        output[outputOffset] = Math.floor(decodedValue / 0x1000000) & 255;
+        output[outputOffset + 1] = Math.floor(decodedValue / 0x10000) & 255;
+        output[outputOffset + 2] = Math.floor(decodedValue / 0x100) & 255;
+        output[outputOffset + 3] = decodedValue & 255;
+        outputOffset += 4;
+    }
+
+    return output;
+}
+
+function formatCharacterCount(length: number): string {
+    return `${length} ${length === 1 ? "character" : "characters"}`;
+}
+
+function updateLiveModeButton(
+    buttonId: string,
+    enabled: boolean,
+    toolName: string
+): void {
+    const button = maybeById<HTMLButtonElement>(buttonId);
+
+    if (!button) {
         return;
     }
 
-    error.textContent = message;
-    error.style.display = "";
+    button.textContent = `Live Mode: ${enabled ? "ON" : "OFF"}`;
+    button.classList.toggle("primary", enabled);
+    button.setAttribute("aria-pressed", String(enabled));
+
+    const description = enabled ? `Disable automatic ${toolName} conversion` : `Enable automatic ${toolName} conversion`;
+    button.title = description;
+    button.setAttribute("aria-label", description);
+}
+
+function setControlDisabled(
+    elementId: string,
+    disabled: boolean
+): void {
+    const element = maybeById<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>(elementId);
+
+    if (element) {
+        element.disabled = disabled;
+    }
 }

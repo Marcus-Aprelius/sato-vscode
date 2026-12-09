@@ -69,12 +69,6 @@ export {
 };
 
 export function bindModalActions(): void {
-    byId("modal-backdrop").addEventListener("click", (event) => {
-        if (event.target === byId("modal-backdrop")) {
-            closeModal();
-        }
-    });
-
     bindEntryModalActions();
     bindUnlockModalActions();
     bindCryptoUnlockModalActions();
@@ -86,6 +80,4 @@ export function bindModalActions(): void {
 
     maybeById("dbinfo-close")?.addEventListener("click", closeModal);
     maybeById("dbinfo-header-close")?.addEventListener("click", closeModal);
-    maybeById("about-close")?.addEventListener("click", closeModal);
-    maybeById("about-header-close")?.addEventListener("click", closeModal);
 }

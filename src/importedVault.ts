@@ -107,9 +107,7 @@ export function buildImportedVaultStats(
 export function createImportedEntryView(
     entry: ImportedVaultEntry
 ): GroupView["entries"][number] {
-    const customFields = Object.keys(entry.fields).filter(
-        (field) => !["Title", "UserName", "Password", "URL", "Notes"].includes(field)
-    );
+    const customFields = Object.keys(entry.fields).filter((field) => !["Title", "UserName", "Password", "URL", "Notes"].includes(field));
 
     return {
         id: entry.id,
